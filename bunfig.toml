@@ -1,0 +1,10 @@
+[test]
+root = "tests"
+
+[serve.static]
+env = "BUN_PUBLIC_*"
+
+# Code style: always indent with tabs, never spaces. A tab is 4 wide.
+[fmt]
+useTabs = true
+tabWidth = 4

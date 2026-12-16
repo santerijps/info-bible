@@ -1,0 +1,23 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "info-bible",
+			"runtimeExecutable": "bun",
+			"runtimeArgs": ["--port=5173", "--hot", "src/index.html"],
+			"port": 5173
+		},
+		{
+			"name": "info-bible-dist",
+			"runtimeExecutable": "bun",
+			"runtimeArgs": ["scripts/preview.ts"],
+			"port": 4173
+		},
+		{
+			"name": "mockups",
+			"runtimeExecutable": "bun",
+			"runtimeArgs": ["--port=5174", "mockups/footer.html"],
+			"port": 5174
+		}
+	]
+}

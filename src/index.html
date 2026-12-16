@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover"
+		/>
+		<title>Matthew · info·bible</title>
+		<meta
+			name="description"
+			content="Read the Gospel According to Matthew with a map of every scene, a timeline, and a short entry for every person, place and term."
+		/>
+		<meta
+			name="theme-color"
+			content="#f6f2eb"
+			media="(prefers-color-scheme: light)"
+		/>
+		<meta
+			name="theme-color"
+			content="#1b1917"
+			media="(prefers-color-scheme: dark)"
+		/>
+		<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+		<link rel="stylesheet" href="./styles.css" />
+		<script>
+			// Apply saved theme and text size before first paint, so the page doesn't flash.
+			try {
+				const s = JSON.parse(
+					localStorage.getItem("info-bible:settings") || "{}",
+				);
+				const t = s.theme || "system";
+				const dark =
+					t === "dark" ||
+					(t === "system" &&
+						matchMedia("(prefers-color-scheme: dark)").matches);
+				const r = document.documentElement;
+				r.dataset.theme = dark ? "dark" : "light";
+				r.dataset.size = s.size || "m";
+				r.dataset.links = s.links || "underlined";
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<div id="app"></div>
+		<noscript
+			><p style="padding: 24px">
+				info·bible needs JavaScript to show the text, map and timeline.
+			</p></noscript
+		>
+		<script type="module" src="./main.tsx"></script>
+	</body>
+</html>

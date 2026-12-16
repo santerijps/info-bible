@@ -1,0 +1,89 @@
+export type EntityKind =
+	| "person"
+	| "group"
+	| "place"
+	| "region"
+	| "term"
+	| "money"
+	| "measure"
+	| "object"
+	| "nature"
+	| "event";
+
+export interface Entity {
+	id: string;
+	name: string;
+	kind: EntityKind;
+	/** One or two sentences: who or what this is, in plain words. */
+	summary: string;
+	/** Short label/value facts shown under the summary. */
+	facts?: [label: string, value: string][];
+	/**
+	 * Words in the text that refer to this entity. Case matters for capitalised
+	 * aliases; an all-lowercase alias also matches with a capital first letter.
+	 */
+	aliases?: string[];
+	/**
+	 * Limits the aliases to these passages ("1:1-17", "13:55", "26:6-13").
+	 * Used to tell apart people who share a name. A scoped alias wins over an
+	 * unscoped one with the same text.
+	 */
+	scope?: string;
+	/** For places: [longitude, latitude]. */
+	at?: [number, number];
+	/** Map location for a person or event, to show on the map from the popup. */
+	placeId?: string;
+}
+
+export interface Polity {
+	id: string;
+	name: string;
+	ruler?: string;
+	/** Index into the map palette, 0-5. */
+	tone: number;
+}
+
+export interface Era {
+	id: string;
+	name: string;
+	/** Approximate years, negative = BC. */
+	from: number;
+	to: number;
+	summary: string;
+	/** Which polity each region belongs to in this era. */
+	regions: Record<string, string>;
+	polities: Polity[];
+	/** Map labels for this era: [text, longitude, latitude, importance 1-3]. */
+	labels: [text: string, lon: number, lat: number, rank: number][];
+}
+
+export interface Scene {
+	/** Verse range, e.g. "2:1-12" or "26:57-27:2". */
+	range: string;
+	title: string;
+	/** Main place, its id from places. */
+	place: string;
+	/** Other places to mark on the map. */
+	also?: string[];
+	/** Draw a route through these places, in order. */
+	route?: string[];
+	era: string;
+	/** Approximate year of the events (negative = BC); a range for spans. */
+	year: number | [number, number];
+	/** Map zoom: "city" (Jerusalem), "local" (one area), "land" (whole land), "world" (Near East). */
+	zoom?: "city" | "local" | "land" | "world";
+	note?: string;
+}
+
+export interface Anchor {
+	id: string;
+	label: string;
+	short: string;
+	/** Approximate year, negative = BC. Undated anchors have none. */
+	year?: number;
+	/** Shown when dates are disputed. */
+	approx?: string;
+	/** Major anchors appear on the full timeline; minor ones only when near. */
+	major?: boolean;
+	entityId?: string;
+}
