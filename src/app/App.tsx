@@ -22,7 +22,13 @@ import {
 } from "./Context.tsx";
 import { Icon, LogoMark } from "./icons.tsx";
 import { ChapterMenu, Menu, SettingsMenu } from "./Menus.tsx";
-import { FloatingPopup, PopupBody, Sheet, type PopupTarget } from "./Popup.tsx";
+import {
+	FloatingPopup,
+	PopupBody,
+	Sheet,
+	type PopupTarget,
+	type ProfileTab,
+} from "./Popup.tsx";
 import { Reader } from "./Reader.tsx";
 import { prefersReducedMotion, useNarrow, useSettings } from "./settings.ts";
 
@@ -43,6 +49,10 @@ function zoomFor(placeId: string): Zoom {
 interface OpenPopup {
 	target: PopupTarget;
 	anchor: HTMLElement | null;
+	/** Entries opened before this one in the same popup, by following relatives. */
+	trail?: { id: string; tab: ProfileTab | null }[];
+	/** The profile tab to show open. */
+	tab?: ProfileTab | null;
 }
 
 function useRoute(): Route {
@@ -237,6 +247,35 @@ export function App() {
 		location.hash = chapterHref(chapterOf(k), verseOf(k));
 	};
 
+	// Following a relative opens their entry in the same popup; Back returns.
+	const openEntity = (id: string, tab: ProfileTab | null) =>
+		setPopup((cur) =>
+			cur && cur.target.kind === "entity"
+				? {
+						anchor: cur.anchor,
+						target: { kind: "entity", id },
+						trail: [
+							...(cur.trail ?? []),
+							{ id: cur.target.id, tab },
+						],
+						tab,
+					}
+				: cur,
+		);
+	const prev = popup?.trail?.at(-1);
+	const prevEntity = prev && entityById.get(prev.id);
+	const goBack = () =>
+		setPopup((cur) => {
+			const last = cur?.trail?.at(-1);
+			if (!cur || !last) return cur;
+			return {
+				anchor: cur.anchor,
+				target: { kind: "entity", id: last.id },
+				trail: cur.trail!.slice(0, -1),
+				tab: last.tab,
+			};
+		});
+
 	const popupBody = popup && (
 		<PopupBody
 			target={popup.target}
@@ -244,6 +283,13 @@ export function App() {
 			onClose={closePopupAndRefocus}
 			onShowOnMap={showOnMap}
 			onGoTo={goTo}
+			onOpenEntity={openEntity}
+			back={
+				prevEntity
+					? { name: prevEntity.name, onBack: goBack }
+					: undefined
+			}
+			tab={popup.tab}
 		/>
 	);
 

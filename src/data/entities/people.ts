@@ -1,4 +1,5 @@
 import type { Entity } from "../types.ts";
+import { profiles } from "./profiles.ts";
 
 /** How the Lord's ‘brothers’ are understood; shown on each of them. */
 const BROTHERS =
@@ -162,7 +163,7 @@ const lineage: [
 	["matthan", "Matthan", "Grandfather of Joseph, Mary's husband."],
 ];
 
-export const people: Entity[] = [
+const base: Entity[] = [
 	{
 		id: "jesus",
 		name: "Jesus",
@@ -170,7 +171,6 @@ export const people: Entity[] = [
 		summary:
 			"Jesus of Nazareth, the central figure of the gospel. Matthew presents him as the Messiah, son of David and son of Abraham, who fulfils Israel's Scriptures.",
 		facts: [
-			["Name", "Greek form of Yeshua, ‘the LORD saves’"],
 			["Born", "c. 6–4 BC, Bethlehem"],
 			["Died", "c. AD 30–33, Jerusalem"],
 		],
@@ -201,7 +201,6 @@ export const people: Entity[] = [
 		kind: "person",
 		summary:
 			"Father of the Jewish people. God called him from Mesopotamia to Canaan and promised that all nations would be blessed through his offspring. Matthew's genealogy begins with him.",
-		facts: [["When", "c. 2000–1800 BC (traditional)"]],
 		placeId: "hebron",
 	},
 	{
@@ -319,7 +318,6 @@ export const people: Entity[] = [
 		kind: "person",
 		summary:
 			"The prophet who led Israel out of Egypt and received the Law at Mount Sinai. ‘Moses’ often stands for the Law itself.",
-		facts: [["When", "c. 1400s–1200s BC (dates disputed)"]],
 		aliases: ["Moses", "Moses’"],
 	},
 	{
@@ -335,7 +333,6 @@ export const people: Entity[] = [
 		kind: "person",
 		summary:
 			"A prophet in Jerusalem in the 700s BC. Matthew quotes his book more than any other prophet's.",
-		facts: [["Active", "c. 740–700 BC"]],
 	},
 	{
 		id: "jeremiah",
@@ -459,7 +456,6 @@ export const people: Entity[] = [
 		kind: "person",
 		summary:
 			"Simon son of Jonah, a fisherman of Capernaum and the first apostle called. Jesus named him Peter (‘rock’). He confessed Jesus as the Christ, then denied him three times.",
-		facts: [["Home", "Bethsaida, then Capernaum"]],
 		aliases: [
 			"Peter",
 			"Peter’s",
@@ -767,3 +763,7 @@ export const people: Entity[] = [
 			"A name for the prince of demons. It recalls Baal-zebub, a Philistine god, and may mean ‘lord of the house’, which Jesus plays on.",
 	},
 ];
+
+export const people: Entity[] = base.map((e) =>
+	profiles[e.id] ? { ...e, profile: profiles[e.id] } : e,
+);

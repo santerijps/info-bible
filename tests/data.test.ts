@@ -76,6 +76,62 @@ describe("entities", () => {
 	});
 });
 
+describe("person profiles", () => {
+	const isId = (s: string) => /^[a-z0-9-]+$/.test(s);
+	const withProfile = entities.filter((e) => e.profile);
+
+	test("only people have profiles, and every profile id is a person", async () => {
+		const { profiles } = await import("../src/data/entities/profiles.ts");
+		for (const id of Object.keys(profiles))
+			expect(entityById.get(id)?.kind, id).toBe("person");
+		for (const e of withProfile) expect(e.kind, e.id).toBe("person");
+	});
+
+	test("relatives written as ids point at entries, and not at themselves", () => {
+		for (const e of withProfile) {
+			const p = e.profile!;
+			for (const k of [
+				...(p.parents ?? []),
+				...(p.spouses ?? []),
+				...(p.siblings ?? []),
+				...(p.children ?? []),
+			]) {
+				const who = typeof k === "string" ? k : k[0];
+				if (!isId(who)) continue;
+				expect(entityById.has(who), `${e.id} → ${who}`).toBe(true);
+				expect(who, e.id).not.toBe(e.id);
+			}
+		}
+	});
+
+	test("tags stay short, and lists hold no full stops", () => {
+		for (const e of withProfile) {
+			const p = e.profile!;
+			if (p.lived)
+				expect(p.lived.length, `${e.id}: ${p.lived}`).toBeLessThan(36);
+			for (const k of p.knownFor ?? [])
+				expect(k.endsWith("."), `${e.id}: ${k}`).toBe(false);
+		}
+	});
+
+	test("overview rows do not repeat a fact's label", () => {
+		const own = [
+			"Name",
+			"Also called",
+			"Lived",
+			"Period",
+			"Role",
+			"People",
+			"Home",
+			"Known for",
+			"Feast",
+		];
+		for (const e of withProfile)
+			for (const [k] of e.facts ?? [])
+				expect(own.includes(k), `${e.id}: ${k}`).toBe(false);
+	});
+});
+
 describe("linker", () => {
 	const link = (text: string, c: number, v: number) =>
 		buildLinker(entities)(text, c, v).flatMap((s) =>
