@@ -4,7 +4,7 @@ import { entityById } from "../data/entities/index.ts";
 import { book, mentions, type Note } from "../lib/book.ts";
 import { chapterOf, formatRef, verseOf, type VerseKey } from "../lib/refs.ts";
 import { chapterHref, entryHref } from "../lib/route.ts";
-import type { Entity, Kin, Profile } from "../data/types.ts";
+import type { Entity, Kin, LifeEvent, Profile } from "../data/types.ts";
 import { Icon } from "./icons.tsx";
 import { KIND_LABEL } from "./palette.ts";
 
@@ -12,7 +12,7 @@ export type PopupTarget =
 	{ kind: "entity"; id: string } | { kind: "note"; id: string };
 
 /** The tabs of a person's fuller profile, behind “More about …”. */
-export type ProfileTab = "overview" | "family" | "scripture";
+export type ProfileTab = "overview" | "people" | "scripture";
 
 interface BodyProps {
 	target: PopupTarget;
@@ -150,7 +150,7 @@ function Tags({ p }: { p: Profile }) {
 
 const TABS: [ProfileTab, string][] = [
 	["overview", "Overview"],
-	["family", "Family"],
+	["people", "People"],
 	["scripture", "In Scripture"],
 ];
 
@@ -172,7 +172,7 @@ function More({
 	const tabs = TABS.filter(
 		([t]) =>
 			t === "overview" ||
-			(t === "family" && family.length > 0) ||
+			(t === "people" && (family.length > 0 || !!p.associates?.length)) ||
 			(t === "scripture" && !!p.scripture?.length),
 	);
 	const tab = tabs.some(([t]) => t === open) ? open! : "overview";
@@ -241,13 +241,14 @@ function More({
 							tabs.length > 1 ? `pop-tab-${tab}` : undefined
 						}
 					>
-						{tab === "overview" && <Overview e={e} p={p} />}
-						{tab === "family" && (
-							<Rows
-								rows={family.map(([k, kin]) => [
-									k,
-									<KinList kin={kin} onOpen={onOpenEntity} />,
-								])}
+						{tab === "overview" && (
+							<Overview e={e} p={p} onOpen={onOpenEntity} />
+						)}
+						{tab === "people" && (
+							<People
+								family={family}
+								associates={p.associates}
+								onOpen={onOpenEntity}
 							/>
 						)}
 						{tab === "scripture" && (
@@ -264,22 +265,48 @@ function More({
 	);
 }
 
-function Overview({ e, p }: { e: Entity; p: Profile }) {
+function Overview({
+	e,
+	p,
+	onOpen,
+}: {
+	e: Entity;
+	p: Profile;
+	onOpen: (id: string) => void;
+}) {
 	const rows: [string, ComponentChildren][] = [];
 	const add = (k: string, v: ComponentChildren) => {
 		if (v) rows.push([k, v]);
 	};
 	add("Name", p.meaning);
 	add("Also called", p.otherNames);
+	// Born and died, where known, say more than the span; the span is in the tags.
+	const dated = !!(p.born?.when || p.died?.when);
+	const dating = p.dating && <span class="pop-dating">{p.dating}</span>;
 	add(
 		"Lived",
-		p.lived && (
+		!dated && p.lived && (
 			<>
 				{p.lived}
-				{p.dating && <span class="pop-dating">{p.dating}</span>}
+				{dating}
 			</>
 		),
 	);
+	add(
+		"Born",
+		p.born && <Life ev={p.born} extra={dated && dating} onOpen={onOpen} />,
+	);
+	add(
+		"Died",
+		p.died && (
+			<Life
+				ev={p.died}
+				extra={dated && !p.born?.when && dating}
+				onOpen={onOpen}
+			/>
+		),
+	);
+	add("Buried", p.buried && <Life ev={p.buried} onOpen={onOpen} />);
 	add("Period", p.era);
 	add("Role", p.role);
 	add(
@@ -333,36 +360,99 @@ export function familyRows(p: Profile): [string, Kin[]][] {
 /** An entity id is lower case; anything else is a plain name. */
 export const isKinId = (s: string) => /^[a-z0-9-]+$/.test(s);
 
-function KinList({
-	kin,
+/** A name that opens its own entry when it has one, or plain text when not. */
+function Ref({ who, onOpen }: { who: string; onOpen: (id: string) => void }) {
+	const linked = isKinId(who) ? entityById.get(who) : undefined;
+	if (!linked) return <>{who}</>;
+	return (
+		<a
+			class="pop-ref"
+			href={entryHref(who)}
+			onClick={(ev) => {
+				if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+				ev.preventDefault();
+				onOpen(who);
+			}}
+		>
+			{linked.name}
+		</a>
+	);
+}
+
+/** A birth, death or burial: “c. 6–4 BC, Bethlehem”, with how we know underneath. */
+function Life({
+	ev,
+	extra,
 	onOpen,
 }: {
-	kin: Kin[];
+	ev: LifeEvent;
+	extra?: ComponentChildren;
 	onOpen: (id: string) => void;
 }) {
 	return (
-		<ul class="pop-kin">
+		<>
+			{ev.when}
+			{ev.when && ev.where && ", "}
+			{ev.where && <Ref who={ev.where} onOpen={onOpen} />}
+			{ev.note && <span class="pop-dating">{ev.note}</span>}
+			{extra}
+		</>
+	);
+}
+
+/** The People tab: family by relation, then others in the story, one a line. */
+function People({
+	family,
+	associates,
+	onOpen,
+}: {
+	family: [string, Kin[]][];
+	associates?: Kin[];
+	onOpen: (id: string) => void;
+}) {
+	return (
+		<>
+			{family.length > 0 && (
+				<Rows
+					rows={family.map(([k, kin]) => [
+						k,
+						<KinList kin={kin} onOpen={onOpen} />,
+					])}
+				/>
+			)}
+			{associates?.length ? (
+				<>
+					<h3 class="pop-sub">Associated with</h3>
+					<KinList kin={associates} onOpen={onOpen} lines />
+				</>
+			) : null}
+		</>
+	);
+}
+
+function KinList({
+	kin,
+	onOpen,
+	lines,
+}: {
+	kin: Kin[];
+	onOpen: (id: string) => void;
+	/** One a line, with the note after a dash, rather than a comma-separated run. */
+	lines?: boolean;
+}) {
+	return (
+		<ul class={lines ? "pop-assoc" : "pop-kin"}>
 			{kin.map((k) => {
 				const [who, note] = typeof k === "string" ? [k, undefined] : k;
-				const linked = isKinId(who) ? entityById.get(who) : undefined;
 				return (
 					<li key={who}>
-						{linked ? (
-							<a
-								href={entryHref(who)}
-								onClick={(ev) => {
-									if (ev.ctrlKey || ev.metaKey || ev.shiftKey)
-										return;
-									ev.preventDefault();
-									onOpen(who);
-								}}
-							>
-								{linked.name}
-							</a>
-						) : (
-							who
-						)}
-						{note && <span class="pop-quiet"> ({note})</span>}
+						<Ref who={who} onOpen={onOpen} />
+						{note &&
+							(lines ? (
+								<span class="pop-quiet"> – {note}</span>
+							) : (
+								<span class="pop-quiet"> ({note})</span>
+							))}
 					</li>
 				);
 			})}

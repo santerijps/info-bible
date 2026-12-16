@@ -56,6 +56,17 @@ const king = (p: Profile): Profile => ({
 
 export const profiles: Record<string, Profile> = {
 	jesus: {
+		born: { when: "c. 6–4 BC", where: "bethlehem" },
+		died: {
+			when: "c. AD 30–33",
+			where: "golgotha",
+			note: "crucified outside Jerusalem",
+		},
+		buried: { where: "tomb", note: "Joseph of Arimathaea’s new tomb" },
+		associates: [
+			["john-baptizer", "baptised him"],
+			["apostles", "the Twelve he chose"],
+		],
 		meaning: "Greek form of Yeshua, ‘the LORD saves’",
 		lived: "c. 6 BC – AD 33",
 		dating: "The exact years are debated; see Born and Died.",
@@ -82,6 +93,12 @@ export const profiles: Record<string, Profile> = {
 
 	// Patriarchs and figures of Israel's past
 	abraham: {
+		born: { where: "ur", note: "his family’s home (Genesis 11:28–31)" },
+		buried: { where: "hebron", note: "in the cave of Machpelah" },
+		associates: [
+			["Lot", "his nephew"],
+			["Melchizedek", "king of Salem, who blessed him"],
+		],
 		meaning: "‘Father of a multitude’ (Genesis 17:5)",
 		otherNames: "Abram, before God renamed him",
 		lived: "c. 2000–1800 BC",
@@ -107,6 +124,9 @@ export const profiles: Record<string, Profile> = {
 		feast: "9 October",
 	},
 	isaac: {
+		died: { where: "hebron", note: "at Mamre (Genesis 35:27–29)" },
+		buried: { where: "hebron", note: "in the cave of Machpelah" },
+		associates: [["Abimelech", "king of Gerar"]],
 		meaning: "‘He laughs’ (Genesis 17:17–19; 21:6)",
 		lived: "c. 1900s BC",
 		dating: TRADITIONAL,
@@ -128,6 +148,9 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	jacob: {
+		died: { where: "egypt" },
+		buried: { where: "hebron", note: "in the cave of Machpelah" },
+		associates: [["Laban", "his uncle and father-in-law"]],
 		meaning: "‘He grasps the heel’ (Genesis 25:26)",
 		otherNames: "Israel, ‘he strives with God’ (Genesis 32:28)",
 		lived: "c. 1900s–1800s BC",
@@ -165,6 +188,8 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	judah: {
+		died: { where: "egypt", note: "where Jacob’s family settled" },
+		associates: [["Hirah", "his friend from Adullam"]],
 		meaning: "‘Praise’ (Genesis 29:35)",
 		lived: "c. 1800s BC",
 		dating: TRADITIONAL,
@@ -209,6 +234,7 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	rahab: {
+		associates: [["Joshua", "whose spies she hid"]],
 		lived: "c. 1200s BC",
 		dating: "Dates of the conquest are disputed.",
 		era: "Israel enters Canaan",
@@ -230,6 +256,10 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	ruth: {
+		associates: [
+			["Naomi", "her mother-in-law"],
+			["Orpah", "her sister-in-law, who went back to Moab"],
+		],
 		lived: "c. 1100s BC",
 		era: "The judges",
 		people: "Moabite",
@@ -244,6 +274,15 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	david: {
+		born: { when: "c. 1040 BC", where: "bethlehem" },
+		died: { when: "c. 970 BC", where: "jerusalem" },
+		associates: [
+			["Samuel", "anointed him"],
+			["Saul", "the king before him"],
+			["Jonathan", "Saul’s son, his close friend"],
+			["Nathan", "the prophet who rebuked him"],
+			["uriah", "whom he had killed"],
+		],
 		meaning: "Probably ‘beloved’",
 		lived: "c. 1040–970 BC",
 		era: "The united kingdom",
@@ -271,6 +310,12 @@ export const profiles: Record<string, Profile> = {
 		feast: "Sunday after Nativity, with Joseph and James",
 	},
 	solomon: {
+		died: { when: "c. 930 BC", where: "jerusalem" },
+		associates: [
+			["Nathan", "the prophet who had him anointed"],
+			["Hiram", "king of Tyre, who helped build the temple"],
+			["queen-south", "came to test his wisdom"],
+		],
 		meaning: "From shalom, ‘peace’",
 		otherNames: "Jedidiah, ‘beloved of the LORD’ (2 Samuel 12:25)",
 		lived: "c. 990–930 BC",
@@ -301,6 +346,15 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	uriah: {
+		died: {
+			when: "c. 1000 BC",
+			where: "Rabbah, in Ammon",
+			note: "in battle, on David’s orders",
+		},
+		associates: [
+			["david", "his king"],
+			["Joab", "his commander"],
+		],
 		meaning: "‘The LORD is my light’",
 		lived: "c. 1000 BC",
 		era: "The united kingdom",
@@ -401,6 +455,7 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	amminadab: {
+		associates: [["Aaron", "his son-in-law"]],
 		meaning: "‘My kinsman is noble’",
 		lived: "Before the Exodus",
 		dating: FROM_GENERATIONS,
@@ -420,6 +475,10 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	nahshon: {
+		associates: [
+			["moses", "led Israel"],
+			["Aaron", "his brother-in-law"],
+		],
 		lived: "c. 1200s BC",
 		dating: "Dates of the Exodus are disputed.",
 		era: "The Exodus and the wilderness",
@@ -458,6 +517,7 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	boaz: {
+		associates: [["Naomi", "his relative, Ruth’s mother-in-law"]],
 		meaning: "Perhaps ‘in him is strength’",
 		lived: "c. 1100s BC",
 		era: "The judges",
@@ -481,6 +541,8 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	obed: {
+		born: { where: "bethlehem" },
+		associates: [["Naomi", "nursed him"]],
 		meaning: "‘Servant’, that is, worshipper",
 		lived: "c. 1100s BC",
 		era: "The judges",
@@ -496,6 +558,7 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	jesse: {
+		associates: [["Samuel", "anointed David at his house"]],
 		lived: "c. 1000s BC",
 		era: "The judges, into the united kingdom",
 		people: ISRAELITE,
@@ -521,6 +584,11 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	rehoboam: king({
+		died: { when: "c. 913 BC", where: "jerusalem" },
+		associates: [
+			["Jeroboam", "led the northern tribes away"],
+			["Shishak", "pharaoh who invaded Judah"],
+		],
 		meaning: "‘The people are enlarged’",
 		lived: "Reigned c. 930–913 BC",
 		parents: ["solomon", ["Naamah", "an Ammonite"]],
@@ -533,6 +601,7 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["1 Kings 11:43–14:31", "2 Chronicles 9:31–12:16"],
 	}),
 	abijah: king({
+		associates: [["Jeroboam", "king of Israel, his enemy"]],
 		meaning: "‘The LORD is my father’",
 		otherNames: "Abijam (1 Kings 15)",
 		lived: "Reigned c. 913–910 BC",
@@ -542,6 +611,10 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["1 Kings 14:31–15:8", "2 Chronicles 13"],
 	}),
 	asa: king({
+		associates: [
+			["Ben-hadad", "king of Syria, paid to attack Israel"],
+			["Hanani", "the seer who rebuked him"],
+		],
 		otherNames: "Asaph, in many early manuscripts of Matthew",
 		lived: "Reigned c. 910–869 BC",
 		parents: ["abijah"],
@@ -553,6 +626,10 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["1 Kings 15:9–24", "2 Chronicles 14–16"],
 	}),
 	jehoshaphat: king({
+		associates: [
+			["Ahab", "king of Israel, his ally"],
+			["Micaiah", "the prophet who warned them"],
+		],
 		meaning: "‘The LORD has judged’",
 		lived: "Reigned c. 870–848 BC",
 		parents: ["asa", "Azubah"],
@@ -564,6 +641,9 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["1 Kings 22", "2 Chronicles 17–20"],
 	}),
 	joram: king({
+		associates: [
+			["elijah", "sent him a letter of judgment (2 Chronicles 21:12)"],
+		],
 		otherNames: "Jehoram",
 		lived: "Reigned c. 848–841 BC",
 		parents: ["jehoshaphat"],
@@ -576,6 +656,10 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["2 Kings 8:16–24", "2 Chronicles 21"],
 	}),
 	uzziah: king({
+		associates: [
+			["isaiah", "called in the year he died"],
+			["Azariah", "the priest who stood up to him"],
+		],
 		meaning: "‘The LORD is my strength’",
 		otherNames: "Azariah (2 Kings 15)",
 		lived: "Reigned c. 792–740 BC",
@@ -597,6 +681,10 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["2 Kings 15:32–38", "2 Chronicles 27"],
 	}),
 	ahaz: king({
+		associates: [
+			["isaiah", "offered him a sign"],
+			["Tiglath-pileser", "king of Assyria, whom he paid"],
+		],
 		lived: "Reigned c. 735–715 BC",
 		parents: ["jotham"],
 		children: ["hezekiah"],
@@ -608,6 +696,11 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["2 Kings 16", "2 Chronicles 28", "Isaiah 7"],
 	}),
 	hezekiah: king({
+		died: { when: "c. 686 BC", where: "jerusalem" },
+		associates: [
+			["isaiah", "his counsellor"],
+			["Sennacherib", "king of Assyria, who besieged Jerusalem"],
+		],
 		meaning: "‘The LORD strengthens’",
 		lived: "Reigned c. 715–686 BC",
 		parents: ["ahaz", "Abi"],
@@ -636,6 +729,11 @@ export const profiles: Record<string, Profile> = {
 		],
 	}),
 	amon: king({
+		died: {
+			when: "c. 640 BC",
+			where: "jerusalem",
+			note: "killed by his servants in his house",
+		},
 		lived: "Reigned c. 642–640 BC",
 		parents: ["manasseh", "Meshullemeth"],
 		children: ["josiah"],
@@ -643,6 +741,16 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["2 Kings 21:19–26", "2 Chronicles 33:21–25"],
 	}),
 	josiah: king({
+		died: {
+			when: "609 BC",
+			where: "Megiddo",
+			note: "in battle against Pharaoh Necho",
+		},
+		associates: [
+			["Hilkiah", "the priest who found the Book of the Law"],
+			["Huldah", "the prophetess he consulted"],
+			["jeremiah", "lamented him"],
+		],
 		meaning: "‘The LORD supports’",
 		lived: "Reigned c. 640–609 BC",
 		parents: ["amon", "Jedidah"],
@@ -660,6 +768,12 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["2 Kings 22–23", "2 Chronicles 34–35"],
 	}),
 	jechoniah: king({
+		died: { where: "babylon", note: "in exile" },
+		associates: [
+			["Nebuchadnezzar", "took him captive"],
+			["Evil-merodach", "freed him"],
+			["jeremiah", "prophesied against him"],
+		],
 		otherNames: "Jehoiachin; Coniah (Jeremiah 22:24)",
 		lived: "Reigned 597 BC",
 		era: "Exile and return",
@@ -674,6 +788,7 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["2 Kings 24:6–17", "2 Kings 25:27–30", "Jeremiah 22:24–30"],
 	}),
 	shealtiel: {
+		born: { where: "babylon", note: "in exile" },
 		otherNames: "Salathiel",
 		lived: "c. 500s BC",
 		era: "Exile and return",
@@ -687,6 +802,11 @@ export const profiles: Record<string, Profile> = {
 		feast: FATHERS,
 	},
 	zerubbabel: {
+		associates: [
+			["Jeshua", "the high priest"],
+			["Haggai", "prophet who urged him on"],
+			["Zechariah", "prophet who urged him on"],
+		],
 		meaning: "‘Seed of Babylon’",
 		lived: "Late 500s BC",
 		era: "Exile and return",
@@ -717,6 +837,7 @@ export const profiles: Record<string, Profile> = {
 	},
 
 	abel: {
+		died: { where: "a field (Genesis 4:8)", note: "killed by Cain" },
 		meaning: "‘Breath’ or ‘vapour’",
 		lived: "Before the flood",
 		dating: "The Bible gives no dates that history can check.",
@@ -756,6 +877,17 @@ export const profiles: Record<string, Profile> = {
 		feast: "Sunday of the Holy Forefathers, two Sundays before Nativity",
 	},
 	moses: {
+		born: { where: "egypt" },
+		died: {
+			where: "Mount Nebo, in Moab",
+			note: "within sight of the promised land",
+		},
+		associates: [
+			["Joshua", "his successor"],
+			["Jethro", "his father-in-law"],
+			["Pharaoh", "the king of Egypt he stood before"],
+			["elijah", "appeared with him at the Transfiguration"],
+		],
 		meaning: "Exodus 2:10 links it to ‘drawn out’ of the water",
 		lived: "c. 1400s–1200s BC",
 		dating: "Dates of the Exodus are disputed.",
@@ -784,6 +916,16 @@ export const profiles: Record<string, Profile> = {
 		feast: "4 September",
 	},
 	elijah: {
+		died: {
+			where: "jordan",
+			note: "taken up to heaven alive, near the Jordan",
+		},
+		associates: [
+			["Elisha", "his successor"],
+			["Ahab", "the king he confronted"],
+			["Jezebel", "the queen who sought his life"],
+			["moses", "appeared with him at the Transfiguration"],
+		],
 		meaning: "‘My God is the LORD’",
 		otherNames: "Elias; Elijah the Tishbite",
 		lived: "c. 800s BC",
@@ -806,6 +948,11 @@ export const profiles: Record<string, Profile> = {
 		feast: "20 July",
 	},
 	isaiah: {
+		associates: [
+			["uzziah", "king when he was called"],
+			["ahaz", "king he counselled"],
+			["hezekiah", "king he counselled"],
+		],
 		meaning: "‘The LORD saves’",
 		lived: "c. 740–700 BC",
 		era: KINGS,
@@ -825,6 +972,12 @@ export const profiles: Record<string, Profile> = {
 		feast: "9 May",
 	},
 	jeremiah: {
+		died: { where: "egypt", note: "by tradition" },
+		associates: [
+			["Baruch", "his scribe"],
+			["josiah", "king when he was called"],
+			["Zedekiah", "the last king of Judah"],
+		],
 		lived: "c. 650–580 BC",
 		era: KINGS,
 		people: ISRAELITE,
@@ -840,6 +993,11 @@ export const profiles: Record<string, Profile> = {
 		feast: "1 May",
 	},
 	daniel: {
+		associates: [
+			["Shadrach, Meshach and Abednego", "his three friends"],
+			["Nebuchadnezzar", "king of Babylon"],
+			["Darius the Mede", "had him thrown to the lions"],
+		],
 		meaning: "‘God is my judge’",
 		otherNames: "Belteshazzar, his Babylonian name",
 		lived: "600s–500s BC",
@@ -857,6 +1015,7 @@ export const profiles: Record<string, Profile> = {
 		feast: "17 December, with the Three Holy Youths",
 	},
 	jonah: {
+		associates: [["nineveh", "the city he was sent to"]],
 		meaning: "‘Dove’",
 		lived: "c. 700s BC",
 		era: KINGS,
@@ -872,6 +1031,10 @@ export const profiles: Record<string, Profile> = {
 		feast: "22 September",
 	},
 	rachel: {
+		died: {
+			where: "bethlehem",
+			note: "on the road there, giving birth to Benjamin",
+		},
 		meaning: "‘Ewe’",
 		lived: "c. 1900s–1800s BC",
 		dating: TRADITIONAL,
@@ -888,6 +1051,7 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["Genesis 29–35", "Jeremiah 31:15"],
 	},
 	"queen-south": {
+		associates: [["solomon", "whose wisdom she came to test"]],
 		otherNames: "Queen of Sheba; Makeda in Ethiopian tradition",
 		lived: "c. 900s BC",
 		era: "The united kingdom",
@@ -901,6 +1065,11 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["1 Kings 10:1–13", "2 Chronicles 9:1–12", "Luke 11:31"],
 	},
 	zachariah: {
+		died: {
+			where: "temple",
+			note: "stoned in the court, between the sanctuary and the altar",
+		},
+		associates: [["Joash", "the king who ordered his death"]],
 		lived: "c. 800 BC",
 		dating: "If he is the Zechariah of 2 Chronicles 24.",
 		era: KINGS,
@@ -944,6 +1113,11 @@ export const profiles: Record<string, Profile> = {
 		feast: "Sunday after Nativity, with David and James",
 	},
 	mary: {
+		associates: [
+			["Elizabeth", "her relative, mother of John"],
+			["Gabriel", "the angel of the Annunciation"],
+			["john-zebedee", "took her into his home"],
+		],
 		meaning: "Greek form of Miriam",
 		otherNames: "Theotokos; the Virgin Mary",
 		lived: "1st century BC – 1st century AD",
@@ -964,6 +1138,15 @@ export const profiles: Record<string, Profile> = {
 		feast: "Nativity, 8 September; Annunciation, 25 March; Dormition, 15 August",
 	},
 	"james-brother": {
+		died: {
+			when: "AD 62",
+			where: "jerusalem",
+			note: "stoned, by Josephus’ account",
+		},
+		associates: [
+			["peter", "fellow leader in Jerusalem"],
+			["Paul", "met him in Jerusalem"],
+		],
 		otherNames: "James the Just",
 		lived: "Died c. AD 62",
 		dating: "Josephus records his death by stoning.",
@@ -1044,6 +1227,18 @@ export const profiles: Record<string, Profile> = {
 
 	// The Twelve and other followers
 	peter: {
+		born: { where: "bethsaida", note: "John 1:44" },
+		died: {
+			when: "c. AD 64–67",
+			where: "rome",
+			note: "crucified, by early tradition",
+		},
+		associates: [
+			["john-zebedee", "with James, the inner three"],
+			["james-zebedee", "with John, the inner three"],
+			["Cornelius", "the first Gentile he baptised"],
+			["Paul", "fellow apostle"],
+		],
 		meaning: "‘Rock’ (Greek Petros, Aramaic Kephas)",
 		otherNames: "Simon; Cephas; Simon Bar-Jonah",
 		lived: "Died c. AD 64–67",
@@ -1065,6 +1260,12 @@ export const profiles: Record<string, Profile> = {
 		feast: "29 June, with Paul",
 	},
 	andrew: {
+		born: { where: "bethsaida", note: "John 1:44" },
+		died: { where: "Patras, in Greece", note: "crucified, by tradition" },
+		associates: [
+			["john-baptizer", "his first teacher"],
+			["philip", "from the same town"],
+		],
 		meaning: "‘Manly’ (Greek)",
 		otherNames: "Andrew the First-called",
 		lived: FIRST_CENTURY,
@@ -1083,6 +1284,12 @@ export const profiles: Record<string, Profile> = {
 		feast: "30 November",
 	},
 	"james-zebedee": {
+		died: {
+			when: "AD 44",
+			where: "jerusalem",
+			note: "killed by Herod Agrippa I",
+		},
+		associates: [["peter", "with John, the inner three"]],
 		otherNames: "James the Great; with John, ‘Sons of Thunder’",
 		lived: "Died AD 44",
 		era: HEROD,
@@ -1099,6 +1306,11 @@ export const profiles: Record<string, Profile> = {
 		feast: "30 April",
 	},
 	"john-zebedee": {
+		died: { when: "c. AD 100", where: "Ephesus", note: "by tradition" },
+		associates: [
+			["peter", "with James, the inner three"],
+			["mary", "he took her into his home"],
+		],
 		otherNames: "John the Theologian; with James, ‘Sons of Thunder’",
 		lived: FIRST_CENTURY,
 		dating: "Tradition says he died at Ephesus c. AD 100.",
@@ -1123,6 +1335,7 @@ export const profiles: Record<string, Profile> = {
 		feast: "26 September; 8 May",
 	},
 	zebedee: {
+		associates: [["peter", "his sons’ partner in fishing (Luke 5:10)"]],
 		lived: FIRST_CENTURY,
 		era: HEROD,
 		people: GALILEAN,
@@ -1148,6 +1361,11 @@ export const profiles: Record<string, Profile> = {
 		feast: MYRRHBEARERS,
 	},
 	philip: {
+		born: { where: "bethsaida", note: "John 1:44" },
+		associates: [
+			["andrew", "from the same town"],
+			["bartholomew", "if he is Nathanael, whom Philip brought"],
+		],
 		meaning: "‘Lover of horses’ (Greek)",
 		lived: FIRST_CENTURY,
 		era: HEROD,
@@ -1168,6 +1386,7 @@ export const profiles: Record<string, Profile> = {
 		feast: "14 November",
 	},
 	bartholomew: {
+		associates: [["philip", "brought him to Jesus, if he is Nathanael"]],
 		meaning: "‘Son of Talmai’ (Aramaic)",
 		otherNames: "Often identified with Nathanael",
 		lived: FIRST_CENTURY,
@@ -1180,6 +1399,7 @@ export const profiles: Record<string, Profile> = {
 		feast: "11 June; 25 August",
 	},
 	thomas: {
+		died: { where: "India", note: "martyred, by tradition" },
 		meaning: "‘Twin’ (Aramaic)",
 		otherNames: "Didymus, the Greek for ‘twin’",
 		lived: FIRST_CENTURY,
@@ -1195,6 +1415,7 @@ export const profiles: Record<string, Profile> = {
 		feast: "6 October; Thomas Sunday, after Pascha",
 	},
 	matthew: {
+		associates: [["tax-collectors", "his former trade"]],
 		meaning: "‘Gift of the LORD’",
 		otherNames: "Levi (Mark 2:14; Luke 5:27)",
 		lived: FIRST_CENTURY,
@@ -1252,6 +1473,12 @@ export const profiles: Record<string, Profile> = {
 		feast: "10 May",
 	},
 	"judas-iscariot": {
+		died: {
+			when: "c. AD 30",
+			where: "field-blood",
+			note: "Acts 1:18 says he fell headlong in the field",
+		},
+		associates: [["chief-priests", "paid him to hand Jesus over"]],
 		lived: "Died c. AD 30",
 		era: HEROD,
 		people: JEWISH,
@@ -1306,6 +1533,10 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["Mark 15:21", "Luke 23:26"],
 	},
 	"joseph-arimathaea": {
+		associates: [
+			["Nicodemus", "helped him bury Jesus"],
+			["pilate", "gave him the body"],
+		],
 		lived: FIRST_CENTURY,
 		era: HEROD,
 		people: JEWISH,
@@ -1321,6 +1552,21 @@ export const profiles: Record<string, Profile> = {
 
 	// John the Baptizer
 	"john-baptizer": {
+		born: {
+			when: "c. 5 BC",
+			where: "the hill country of Judea",
+			note: "Luke 1:39, 65",
+		},
+		died: {
+			when: "c. AD 29",
+			where: "machaerus",
+			note: "beheaded, by Josephus’ account",
+		},
+		associates: [
+			["herod-antipas", "imprisoned and beheaded him"],
+			["herodias", "wanted him dead"],
+			["andrew", "his disciple"],
+		],
 		otherNames: "John the Forerunner",
 		lived: "c. 5 BC – AD 29",
 		era: HEROD,
@@ -1341,6 +1587,13 @@ export const profiles: Record<string, Profile> = {
 
 	// Rulers and officials
 	"herod-great": {
+		born: { when: "c. 73 BC" },
+		died: { when: "4 BC", where: "jericho" },
+		buried: { where: "Herodium" },
+		associates: [
+			["Augustus", "confirmed his kingdom"],
+			["wise-men", "came to him asking for the newborn king"],
+		],
 		lived: "c. 73–4 BC",
 		era: HEROD,
 		people: "Idumean; Jewish by religion",
@@ -1366,6 +1619,8 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["Luke 1:5"],
 	},
 	archelaus: {
+		died: { when: "c. AD 18", where: "Vienne, in Gaul", note: "in exile" },
+		associates: [["Augustus", "banished him"]],
 		lived: "c. 23 BC – c. AD 18",
 		era: HEROD,
 		people: "Idumean; Jewish by religion",
@@ -1380,6 +1635,11 @@ export const profiles: Record<string, Profile> = {
 		],
 	},
 	"herod-antipas": {
+		died: { when: "after AD 39", where: "Gaul", note: "in exile" },
+		associates: [
+			["john-baptizer", "he had him beheaded"],
+			["pilate", "became his friend at Jesus’ trial"],
+		],
 		lived: "c. 20 BC – after AD 39",
 		era: HEROD,
 		people: "Idumean; Jewish by religion",
@@ -1395,6 +1655,7 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["Mark 6:14–29", "Luke 13:31–32", "Luke 23:6–12"],
 	},
 	herodias: {
+		associates: [["john-baptizer", "condemned her marriage"]],
 		lived: "c. 15 BC – after AD 39",
 		era: HEROD,
 		people: "Herodian",
@@ -1446,6 +1707,12 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["Luke 2:1", "Luke 3:1", "John 19:12–15", "Romans 13:1–7"],
 	},
 	pilate: {
+		associates: [
+			["caiaphas", "the high priest"],
+			["herod-antipas", "became his friend at Jesus’ trial"],
+			["barabbas", "released at the crowd’s demand"],
+			["joseph-arimathaea", "asked him for Jesus’ body"],
+		],
 		lived: FIRST_CENTURY,
 		era: HEROD,
 		people: "Roman, of the equestrian order",
@@ -1473,6 +1740,11 @@ export const profiles: Record<string, Profile> = {
 		feast: "27 October",
 	},
 	caiaphas: {
+		associates: [
+			["Annas", "his father-in-law"],
+			["pilate", "the governor"],
+			["peter", "questioned him in Acts 4"],
+		],
 		otherNames: "Joseph Caiaphas (Josephus)",
 		lived: FIRST_CENTURY,
 		era: HEROD,
@@ -1486,6 +1758,7 @@ export const profiles: Record<string, Profile> = {
 		scripture: ["John 11:49–53", "John 18:13–28", "Acts 4:6"],
 	},
 	barabbas: {
+		associates: [["pilate", "released him"]],
 		meaning: "‘Son of the father’ (Aramaic)",
 		otherNames: "‘Jesus Barabbas’ in some manuscripts of Matthew 27:16–17",
 		lived: FIRST_CENTURY,

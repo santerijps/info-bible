@@ -95,6 +95,10 @@ describe("person profiles", () => {
 				...(p.spouses ?? []),
 				...(p.siblings ?? []),
 				...(p.children ?? []),
+				...(p.associates ?? []),
+				...[p.born, p.died, p.buried].flatMap((ev) =>
+					ev?.where ? [ev.where] : [],
+				),
 			]) {
 				const who = typeof k === "string" ? k : k[0];
 				if (!isId(who)) continue;
@@ -119,6 +123,9 @@ describe("person profiles", () => {
 			"Name",
 			"Also called",
 			"Lived",
+			"Born",
+			"Died",
+			"Buried",
 			"Period",
 			"Role",
 			"People",

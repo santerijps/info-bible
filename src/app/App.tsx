@@ -136,6 +136,30 @@ export function App() {
 		}
 	}, [chapterNo, route.kind === "chapter" ? route.verse : -1]);
 
+	// ---- Chapter changes: bring the new text in with a short, quiet motion ----
+	// One chapter on slides in from the right, one back from the left; any other
+	// jump only fades. With reduced motion, only a quick fade.
+	const shownChapter = useRef(chapterNo);
+	useLayoutEffect(() => {
+		const from = shownChapter.current;
+		shownChapter.current = chapterNo;
+		const el = readerRef.current;
+		if (from === chapterNo || !el?.animate) return;
+		const step = chapterNo - from;
+		const still = prefersReducedMotion();
+		const dx = still || Math.abs(step) !== 1 ? 0 : 16 * Math.sign(step);
+		el.animate(
+			[
+				{ opacity: 0, transform: `translateX(${dx}px)` },
+				{ opacity: 1, transform: "none" },
+			],
+			{
+				duration: still ? 120 : 240,
+				easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+			},
+		);
+	}, [chapterNo]);
+
 	// ---- An entry link: open its popup at its first mention ----
 	useEffect(() => {
 		const id = pendingEntry.current;
