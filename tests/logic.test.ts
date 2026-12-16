@@ -6,9 +6,13 @@ import {
 	fitView,
 	lerpView,
 	niceScale,
+	MAX_VIEW_H,
+	MIN_VIEW_H,
+	panBy,
 	placeLabels,
 	pointOf,
 	ZOOMS,
+	zoomAt,
 } from "../src/lib/mapview.ts";
 import { formatRef, key, parseRanges } from "../src/lib/refs.ts";
 import { chapterHref, parseHash } from "../src/lib/route.ts";
@@ -168,6 +172,28 @@ describe("map view", () => {
 				}
 			}
 		}
+	});
+
+	test("zooms around a point and keeps it still", () => {
+		const v = { x: 1000, y: 500, w: 80, h: 60 };
+		const z = zoomAt(v, 0.5, 0.25, 0.75);
+		expect(z.h).toBeCloseTo(30);
+		expect(z.w / z.h).toBeCloseTo(4 / 3);
+		// The point a quarter across and three quarters down stays where it was.
+		expect(z.x + z.w * 0.25).toBeCloseTo(v.x + v.w * 0.25);
+		expect(z.y + z.h * 0.75).toBeCloseTo(v.y + v.h * 0.75);
+	});
+
+	test("limits zoom and keeps views inside the world", () => {
+		const v = { x: 1000, y: 500, w: 8, h: 6 };
+		expect(zoomAt(v, 0.01).h).toBeCloseTo(MIN_VIEW_H);
+		const out = zoomAt(v, 1000);
+		expect(out.h).toBeLessThanOrEqual(MAX_VIEW_H);
+		expect(out.w / out.h).toBeCloseTo(4 / 3);
+		const far = panBy(v, -1e6, 1e6);
+		expect(far.x).toBe(0);
+		expect(far.y + far.h).toBeCloseTo(MAX_VIEW_H);
+		expect(panBy(v, 3, -2)).toEqual({ x: 1003, y: 498, w: 8, h: 6 });
 	});
 
 	test("interpolates views", () => {

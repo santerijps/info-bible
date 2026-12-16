@@ -82,6 +82,33 @@ export function clampView(v: ViewBox): ViewBox {
 	};
 }
 
+/** Closest and farthest the reader can zoom, as view heights in map units. */
+export const MIN_VIEW_H = 2.5;
+export const MAX_VIEW_H = WORLD.height;
+
+/** Moves a view by a distance in map units. */
+export function panBy(v: ViewBox, dx: number, dy: number): ViewBox {
+	return clampView({ ...v, x: v.x + dx, y: v.y + dy });
+}
+
+/**
+ * Zooms a view by `factor` (below 1 zooms in) around a point given as a
+ * fraction of the view (0.5, 0.5 is the centre), keeping that point still.
+ */
+export function zoomAt(
+	v: ViewBox,
+	factor: number,
+	fx = 0.5,
+	fy = 0.5,
+): ViewBox {
+	const h = Math.min(MAX_VIEW_H, Math.max(MIN_VIEW_H, v.h * factor));
+	const f = h / v.h;
+	const w = v.w * f;
+	const px = v.x + v.w * fx;
+	const py = v.y + v.h * fy;
+	return clampView({ x: px - (px - v.x) * f, y: py - (py - v.y) * f, w, h });
+}
+
 /** Interpolates two views; size changes geometrically so zooms feel even. */
 export function lerpView(a: ViewBox, b: ViewBox, t: number): ViewBox {
 	const h = a.h * Math.pow(b.h / a.h, t);

@@ -1,6 +1,6 @@
 import { entityById } from "../data/entities/index.ts";
 import { eraById } from "../data/eras.ts";
-import { ZOOMS, ZOOM_LABEL, type Zoom } from "../lib/mapview.ts";
+import { ZOOMS, ZOOM_LABEL, type ViewBox, type Zoom } from "../lib/mapview.ts";
 import type { IndexedScene } from "../lib/scenes.ts";
 import { formatYear, formatYearRange } from "../lib/time.ts";
 import { whereIs } from "../lib/where.ts";
@@ -14,6 +14,8 @@ export interface ContextState {
 	/** A place picked with "Show on map", shown instead of the scene's place. */
 	focus: string | null;
 	zoom: Zoom;
+	/** The area the reader moved the map to, if they did. */
+	view: ViewBox | null;
 }
 
 export function describe({ scene, focus }: ContextState) {
@@ -51,11 +53,13 @@ export function MapCard({
 	state,
 	onZoom,
 	onClearFocus,
+	onView,
 	inSheet,
 }: {
 	state: ContextState;
 	onZoom: (z: Zoom) => void;
 	onClearFocus: () => void;
+	onView: (v: ViewBox | null) => void;
 	inSheet?: boolean;
 }) {
 	const { scene, focus, zoom } = state;
@@ -70,7 +74,7 @@ export function MapCard({
 				<button
 					type="button"
 					key={z}
-					aria-pressed={z === zoom}
+					aria-pressed={!state.view && z === zoom}
 					onClick={() => onZoom(z)}
 				>
 					{ZOOM_LABEL[z]}
@@ -104,6 +108,9 @@ export function MapCard({
 					route={focus ? undefined : scene.route}
 					zoom={zoom}
 					label={d.mapLabel}
+					view={state.view}
+					onViewChange={onView}
+					homeName={d.title}
 				/>
 				{focus && (
 					<div class="map-focus-note">

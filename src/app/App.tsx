@@ -8,7 +8,7 @@ import {
 } from "preact/hooks";
 import { entityById } from "../data/entities/index.ts";
 import { book, mentions } from "../lib/book.ts";
-import type { Zoom } from "../lib/mapview.ts";
+import type { ViewBox, Zoom } from "../lib/mapview.ts";
 import { chapterOf, key, verseOf, type VerseKey } from "../lib/refs.ts";
 import { chapterHref, parseHash, type Route } from "../lib/route.ts";
 import { indexedScenes, sceneAt } from "../lib/scenes.ts";
@@ -83,16 +83,21 @@ export function App() {
 	}>(null);
 	const readerRef = useRef<HTMLElement>(null);
 
+	// Where the reader dragged or zoomed the map to, if anywhere.
+	const [mapView, setMapView] = useState<ViewBox | null>(null);
+
 	// A new scene resets the map to that scene's own view.
 	useEffect(() => {
 		setZoomPick(null);
 		setFocus(null);
+		setMapView(null);
 	}, [scene.index]);
 
 	const ctx: ContextState = {
 		scene,
 		focus,
 		zoom: zoomPick ?? scene.zoom ?? "land",
+		view: mapView,
 	};
 
 	// ---- Chapter changes: scroll to the verse asked for, or to the top ----
@@ -217,6 +222,7 @@ export function App() {
 	const showOnMap = (placeId: string) => {
 		setFocus(placeId === scene.place ? null : placeId);
 		setZoomPick(zoomFor(placeId));
+		setMapView(null);
 		setPopup(null);
 		if (narrow) setSheet("map");
 		else
@@ -246,8 +252,15 @@ export function App() {
 			{(!inSheet || sheet === "map") && (
 				<MapCard
 					state={ctx}
-					onZoom={setZoomPick}
-					onClearFocus={() => setFocus(null)}
+					onZoom={(z) => {
+						setZoomPick(z);
+						setMapView(null);
+					}}
+					onClearFocus={() => {
+						setFocus(null);
+						setMapView(null);
+					}}
+					onView={setMapView}
 					inSheet={inSheet}
 				/>
 			)}

@@ -998,6 +998,104 @@ dialog.sheet[open] {
 	width: 36px;
 	height: 36px;
 }
+/* Moving and zooming */
+.map-svg.movable {
+	touch-action: none;
+	cursor: grab;
+}
+.map-svg.movable.dragging {
+	cursor: grabbing;
+}
+.map-svg.movable:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: -2px;
+	border-radius: 0;
+}
+.map-zoom {
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	display: flex;
+	flex-direction: column;
+	background: color-mix(in srgb, var(--surface) 92%, transparent);
+	border: 1px solid var(--hair);
+	border-radius: 10px;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+	overflow: hidden;
+}
+.map-zoom button {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border: 0;
+	background: none;
+	color: var(--ink-2);
+	cursor: pointer;
+}
+.map-zoom button:hover {
+	background: var(--accent-soft);
+	color: var(--ink);
+}
+.map-zoom button:focus-visible {
+	outline-offset: -2px;
+}
+.map-zoom span {
+	height: 1px;
+	margin: 0 7px;
+	background: var(--hair);
+}
+.map-reset {
+	position: absolute;
+	left: 10px;
+	top: 10px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 34px;
+	padding: 0 12px 0 10px;
+	border: 1px solid var(--hair);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--surface) 94%, transparent);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+	font-size: 12.5px;
+	font-weight: 550;
+	color: var(--ink);
+	cursor: pointer;
+	animation: fade-in 0.2s ease-out;
+}
+.map-reset svg {
+	color: var(--accent);
+}
+.map-reset:hover {
+	border-color: var(--accent);
+}
+.map-hint {
+	position: absolute;
+	left: 50%;
+	top: 10px;
+	transform: translateX(-50%);
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 82%, transparent);
+	color: var(--paper);
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	pointer-events: none;
+	animation: fade-in 0.3s ease-out;
+}
+/* Keep the reset button and the hint apart on narrow maps. */
+.map-reset ~ .map-hint,
+.map-hint:has(~ .map-reset) {
+	top: 52px;
+}
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
 .map-focus-note {
 	position: absolute;
 	left: 8px;

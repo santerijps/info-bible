@@ -11,13 +11,16 @@ import {
 	niceScale,
 	placeLabels,
 	pointOf,
+	zoomAt,
 	type LabelRequest,
 	type ViewBox,
 	type Zoom,
 } from "../lib/mapview.ts";
 import { project, UNITS_PER_KM } from "../lib/projection.ts";
-import { prefersReducedMotion } from "./settings.ts";
+import { Icon } from "./icons.tsx";
 import { TONES } from "./palette.ts";
+import { prefersReducedMotion } from "./settings.ts";
+import { useMapGestures, ZOOM_STEP } from "./useMapGestures.ts";
 
 interface Props {
 	era: Era;
@@ -30,6 +33,12 @@ interface Props {
 	mini?: boolean;
 	aspect?: number;
 	label: string;
+	/** Show exactly this area instead of fitting one around the places. */
+	view?: ViewBox | null;
+	/** Let the reader drag, zoom and use keys; reports the new area, or null to reset. */
+	onViewChange?: (v: ViewBox | null) => void;
+	/** Name of the place "Back to …" returns to. */
+	homeName?: string;
 }
 
 const pts = (ring: [number, number][]) =>
@@ -88,14 +97,20 @@ const JERUSALEM_DETAIL = {
 	hinnom: line(jerusalem.hinnom),
 };
 
-function useAnimatedView(target: ViewBox): ViewBox {
+/** Eases the view to each new target, unless `instant` says to jump (drags, pinches, the wheel). */
+function useAnimatedView(
+	target: ViewBox,
+	instant: { current: boolean },
+): [ViewBox, { current: ViewBox }] {
 	const [view, setView] = useState(target);
 	const viewRef = useRef(view);
 	viewRef.current = view;
-	const key = `${target.x.toFixed(2)},${target.y.toFixed(2)},${target.w.toFixed(2)}`;
+	const key = `${target.x.toFixed(3)},${target.y.toFixed(3)},${target.w.toFixed(3)}`;
 	useEffect(() => {
 		const from = viewRef.current;
-		if (prefersReducedMotion() || document.hidden) {
+		if (instant.current || prefersReducedMotion() || document.hidden) {
+			instant.current = false;
+			viewRef.current = target;
 			setView(target);
 			return;
 		}
@@ -115,8 +130,39 @@ function useAnimatedView(target: ViewBox): ViewBox {
 		return () => cancelAnimationFrame(raf);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [key]);
-	return view;
+	return [view, viewRef];
 }
+
+const HINT_KEY = "info-bible:map-hint-seen";
+const hintSeen = () => {
+	try {
+		return localStorage.getItem(HINT_KEY) === "1";
+	} catch {
+		return true;
+	}
+};
+const markHintSeen = () => {
+	try {
+		localStorage.setItem(HINT_KEY, "1");
+	} catch {}
+};
+
+const Recenter = () => (
+	<svg
+		viewBox="0 0 24 24"
+		width="16"
+		height="16"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.7"
+		stroke-linecap="round"
+		aria-hidden="true"
+		focusable="false"
+	>
+		<circle cx="12" cy="12" r="4" />
+		<path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5" />
+	</svg>
+);
 
 export function MapView({
 	era,
@@ -127,7 +173,11 @@ export function MapView({
 	mini,
 	aspect = 4 / 3,
 	label,
+	view,
+	onViewChange,
+	homeName,
 }: Props) {
+	const interactive = !!onViewChange && !mini;
 	const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
 	const svgRef = useRef<SVGSVGElement>(null);
 	const [pxWidth, setPxWidth] = useState(480);
@@ -143,10 +193,41 @@ export function MapView({
 	}, []);
 
 	const target = useMemo(
-		() => fitView(focus, also, zoom, aspect, route ?? []),
-		[focus, also.join(), route?.join(), zoom, aspect],
+		() => view ?? fitView(focus, also, zoom, aspect, route ?? []),
+		[focus, also.join(), route?.join(), zoom, aspect, view],
 	);
-	const v = useAnimatedView(target);
+	const instant = useRef(false);
+	const [v, vRef] = useAnimatedView(target, instant);
+
+	// ---- Moving and zooming ----
+	useMapGestures(svgRef, interactive, {
+		getView: () => vRef.current,
+		setView: (next, jump) => {
+			instant.current = jump;
+			onViewChange?.(next);
+		},
+		reset: () => onViewChange?.(null),
+	});
+	const zoomBy = (f: number) => onViewChange?.(zoomAt(vRef.current, f));
+
+	// A short hint, once: on first hover with a mouse, or on first sight with touch.
+	// Keyboard users get the keys whenever the map has keyboard focus.
+	const [hint, setHint] = useState<string | null>(null);
+	const hintTimer = useRef(0);
+	const flashHint = (text: string) => {
+		if (hintSeen()) return;
+		markHintSeen();
+		setHint(text);
+		clearTimeout(hintTimer.current);
+		hintTimer.current = window.setTimeout(() => setHint(null), 3500);
+	};
+	useEffect(() => {
+		if (interactive && matchMedia("(pointer: coarse)").matches)
+			flashHint("Drag to move · pinch to zoom");
+		return () => clearTimeout(hintTimer.current);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [interactive]);
+	const keysHint = "Arrow keys move · + − zoom · 0 resets";
 	const k = pxWidth / v.w; // pixels per map unit
 	const u = (px: number) => px / k; // map units for a size in pixels
 
@@ -410,14 +491,36 @@ export function MapView({
 		);
 	}
 
-	return (
+	const svg = (
 		<svg
 			ref={svgRef}
-			class="map-svg"
+			class={`map-svg${interactive ? " movable" : ""}`}
 			viewBox={`${v.x} ${v.y} ${v.w} ${v.h}`}
 			preserveAspectRatio={mini ? "xMidYMid slice" : "xMidYMid meet"}
 			role="img"
 			aria-label={label}
+			aria-describedby={interactive ? `keys-${uid}` : undefined}
+			tabIndex={interactive ? 0 : undefined}
+			onPointerEnter={
+				interactive
+					? (e: PointerEvent) =>
+							e.pointerType === "mouse" &&
+							flashHint("Drag to move · scroll to zoom")
+					: undefined
+			}
+			onFocus={
+				interactive
+					? (e: FocusEvent) =>
+							(e.currentTarget as Element).matches(
+								":focus-visible",
+							) && setHint(keysHint)
+					: undefined
+			}
+			onBlur={
+				interactive
+					? () => setHint((h) => (h === keysHint ? null : h))
+					: undefined
+			}
 		>
 			<defs>
 				<clipPath id={`land-${uid}`}>
@@ -503,5 +606,45 @@ export function MapView({
 					) : null;
 				})()}
 		</svg>
+	);
+	if (!interactive) return svg;
+	return (
+		<>
+			{svg}
+			<span id={`keys-${uid}`} class="sr-only">
+				{keysHint}.
+			</span>
+			{hint && (
+				<div class="map-hint" aria-hidden="true">
+					{hint}
+				</div>
+			)}
+			{view && (
+				<button
+					type="button"
+					class="map-reset"
+					onClick={() => onViewChange!(null)}
+				>
+					<Recenter /> Back to {homeName ?? "the passage"}
+				</button>
+			)}
+			<div class="map-zoom" role="group" aria-label="Zoom the map">
+				<button
+					type="button"
+					aria-label="Zoom in"
+					onClick={() => zoomBy(ZOOM_STEP)}
+				>
+					<Icon name="plus" size={18} />
+				</button>
+				<span aria-hidden="true" />
+				<button
+					type="button"
+					aria-label="Zoom out"
+					onClick={() => zoomBy(1 / ZOOM_STEP)}
+				>
+					<Icon name="minus" size={18} />
+				</button>
+			</div>
+		</>
 	);
 }

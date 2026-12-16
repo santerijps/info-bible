@@ -1,0 +1,117 @@
+/* Frames */
+.pz-desk {
+	width: min(440px, calc(100vw - 48px));
+}
+.pz-phone {
+	width: min(375px, calc(100vw - 48px));
+	border-radius: 28px;
+	overflow: hidden;
+	background: var(--dim);
+	padding-top: 56px;
+	box-shadow: 0 30px 60px -30px rgb(0 0 0 / 35%);
+}
+.pz-sheet {
+	background: var(--surface);
+	border-radius: 20px 20px 0 0;
+	padding-bottom: 20px;
+}
+.pz-grab {
+	width: 40px;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--hair-2);
+	margin: 8px auto 4px;
+}
+.pz-sheet .sheet-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	padding: 6px 16px 10px;
+}
+.pz-sheet .sheet-head h2 {
+	margin: 0;
+	font-family: var(--serif);
+	font-weight: 600;
+	font-size: 21px;
+}
+.pz-sheet .sheet-tabs {
+	margin: 0 16px 12px;
+}
+.pz-sheet .map-foot .seg {
+	flex: 1;
+}
+
+/* ---------- The new controls ---------- */
+.pz {
+	cursor: grab;
+}
+.pz.focus {
+	outline: 2px solid var(--focus);
+	outline-offset: -2px;
+}
+.pz-zoom {
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	display: flex;
+	flex-direction: column;
+	background: color-mix(in srgb, var(--surface) 92%, transparent);
+	border: 1px solid var(--hair);
+	border-radius: 10px;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+	overflow: hidden;
+}
+.pz-zoom button {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 34px;
+	border: 0;
+	background: none;
+	color: var(--ink-2);
+	cursor: pointer;
+}
+.pz-zoom button:hover {
+	background: var(--accent-soft);
+	color: var(--ink);
+}
+.pz-zoom span {
+	height: 1px;
+	margin: 0 7px;
+	background: var(--hair);
+}
+.pz-reset {
+	position: absolute;
+	left: 10px;
+	top: 10px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 34px;
+	padding: 0 12px 0 10px;
+	border: 1px solid var(--hair);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--surface) 94%, transparent);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+	font-size: 12.5px;
+	font-weight: 550;
+	color: var(--ink);
+	cursor: pointer;
+}
+.pz-reset svg {
+	color: var(--accent);
+}
+.pz-hint {
+	position: absolute;
+	left: 50%;
+	top: 10px;
+	transform: translateX(-50%);
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 82%, transparent);
+	color: var(--paper);
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	pointer-events: none;
+}
