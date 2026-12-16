@@ -24,7 +24,11 @@ bun run build      # static site in dist/
 bun run preview    # serve dist/ locally
 ```
 
-Upload `dist/` to any static host. The app uses hash links (`#/matthew/5/3`), so it needs no server rewrites.
+Upload `dist/` to any static host. The app uses hash links (`#/matthew/5/3`) and relative asset paths, so it needs no server rewrites and works from a subfolder.
+
+### GitHub Pages
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) checks formatting, types and tests, then builds. Pushes to `main` are published to GitHub Pages; pull requests are only checked. One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
 
 ## How it is put together
 
