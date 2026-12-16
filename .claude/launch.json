@@ -16,7 +16,7 @@
 		{
 			"name": "mockups",
 			"runtimeExecutable": "bun",
-			"runtimeArgs": ["--port=5174", "mockups/footer.html"],
+			"runtimeArgs": ["--port=5174", "mockups/footer-github.html"],
 			"port": 5174
 		}
 	]
