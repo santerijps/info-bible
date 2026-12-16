@@ -1654,6 +1654,434 @@ dialog.sheet[open] {
 	}
 }
 
+/* ---------- The whole story (#/history) ---------- */
+.fd-history {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 18px;
+	padding: 12px 14px;
+	border: 1px solid var(--hair);
+	border-radius: 12px;
+	background: var(--surface);
+	color: var(--ink);
+	text-decoration: none;
+}
+.fd-history:hover {
+	border-color: var(--accent);
+}
+.fd-history > svg {
+	flex: none;
+	color: var(--accent);
+}
+.fd-history > svg:last-child {
+	color: var(--muted);
+}
+.fd-history > span {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	font-size: 13.5px;
+	line-height: 1.4;
+	color: var(--muted);
+}
+.fd-history b {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--ink);
+}
+.time-all {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 40px;
+	margin-top: 4px;
+	font-size: 14px;
+	font-weight: 550;
+	color: var(--accent);
+	text-decoration: none;
+}
+.time-all:hover {
+	text-decoration: underline;
+}
+
+.history {
+	--north: #4f7397;
+	--band-b: color-mix(in srgb, var(--ink) 4%, var(--paper));
+	position: relative;
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 28px 28px 120px;
+	outline: none;
+}
+:root[data-theme="dark"] .history {
+	--north: #8db8e4;
+}
+.h-back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 40px;
+	margin-left: -4px;
+	font-size: 14px;
+	color: var(--accent);
+	text-decoration: none;
+}
+.h-back:hover {
+	text-decoration: underline;
+}
+.history h1 {
+	margin-bottom: 8px;
+}
+.h-intro {
+	max-width: 40rem;
+	margin: 0 0 16px;
+	color: var(--ink-2);
+	font-size: 15px;
+	line-height: 1.55;
+}
+.h-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 20px;
+	margin-bottom: 16px;
+}
+.h-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 12.5px;
+	color: var(--ink-2);
+}
+.h-legend li,
+.h-list-bk li {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.h-legend i,
+.h-list-bk i {
+	flex: none;
+	width: 10px;
+	height: 10px;
+	border-radius: 3px;
+}
+
+/* The chart */
+.h-chart {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	border-radius: 12px;
+	-webkit-tap-highlight-color: transparent;
+}
+.h-chart text {
+	font-family: var(--sans);
+	fill: var(--ink-2);
+}
+.h-band-a {
+	fill: var(--paper);
+}
+.h-band-b {
+	fill: var(--band-b);
+}
+.h-band-u {
+	fill: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+.h-chart .h-era {
+	font-family: var(--serif);
+	font-size: 14px;
+	font-style: italic;
+	fill: var(--muted);
+}
+.h-chart .h-tick {
+	font-size: 11px;
+	fill: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+.h-break {
+	fill: none;
+	stroke: var(--muted);
+	stroke-width: 1.2;
+}
+.h-chart .h-lane {
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	fill: var(--muted);
+}
+.h-power {
+	opacity: 0.8;
+}
+.h-chart .h-power-t {
+	font-size: 11px;
+	font-weight: 550;
+	fill: #29241f;
+}
+.h-ln {
+	fill: none;
+	stroke-linecap: round;
+}
+.h-ln-main {
+	stroke: var(--accent);
+	stroke-width: 7;
+}
+.h-ln-north {
+	stroke: var(--north);
+	stroke-width: 7;
+}
+.h-ln-thin {
+	stroke: var(--muted);
+	stroke-width: 2.5;
+}
+.h-dash {
+	stroke-dasharray: 2 7;
+}
+.h-ln-main.h-dash {
+	stroke-dasharray: 3 9;
+}
+.h-ln-pre {
+	stroke: var(--muted);
+	stroke-width: 2;
+	stroke-dasharray: 2 5;
+	stroke-linecap: round;
+}
+.h-dot-u {
+	fill: var(--surface);
+	stroke: var(--muted);
+	stroke-width: 1.5;
+}
+.h-chart .h-end,
+.h-chart .h-line-t {
+	font-size: 11px;
+	fill: var(--muted);
+}
+.h-lead {
+	stroke: var(--hair-2);
+	stroke-width: 1;
+}
+.h-chart .h-strand {
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	fill: var(--accent);
+}
+.h-chart .h-ev {
+	font-size: 12.5px;
+}
+.h-chart .h-yr {
+	fill: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+.h-pick {
+	cursor: pointer;
+}
+.h-hit {
+	fill: transparent;
+	rx: 4px;
+}
+.h-pick:hover .h-hit,
+.h-pick.on .h-hit {
+	fill: var(--accent-soft);
+}
+.h-dot {
+	fill: var(--ink-2);
+	stroke: var(--paper);
+	stroke-width: 1.5;
+}
+.h-pick.major .h-dot {
+	fill: var(--accent);
+}
+.h-chart .h-pick.major text {
+	font-weight: 600;
+	fill: var(--ink);
+}
+.h-chart .h-pick.major .h-yr {
+	font-weight: 400;
+	fill: var(--muted);
+}
+.h-chip {
+	fill: var(--surface);
+	stroke: var(--hair-2);
+}
+.h-book text {
+	font-size: 11.5px;
+}
+.h-book:hover .h-chip,
+.h-book.on .h-chip {
+	stroke: var(--accent);
+	fill: var(--accent-soft);
+}
+.h-here circle {
+	fill: none;
+	stroke: var(--focus);
+	stroke-width: 2.5;
+}
+.h-chart .h-here text {
+	font-size: 12.5px;
+	font-weight: 600;
+	fill: var(--focus);
+}
+.h-chart .h-later {
+	font-size: 12px;
+	font-style: italic;
+	fill: var(--muted);
+}
+
+/* The card for a tapped item */
+.h-detail {
+	position: fixed;
+	z-index: 20;
+	left: 50%;
+	bottom: max(16px, env(safe-area-inset-bottom));
+	transform: translateX(-50%);
+	width: min(420px, calc(100vw - 24px));
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	padding: 14px 10px 14px 18px;
+	background: var(--surface);
+	border: 1px solid var(--hair);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-pop);
+}
+.h-detail > div {
+	flex: 1;
+}
+.h-detail .kicker,
+.h-list .kicker {
+	margin: 0;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.h-detail-t {
+	margin: 2px 0 0;
+	font-family: var(--serif);
+	font-size: 18px;
+	font-weight: 600;
+}
+.h-detail-n {
+	margin: 4px 0 0;
+	font-size: 14px;
+	color: var(--ink-2);
+}
+.h-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: 14px;
+	color: var(--accent);
+	text-decoration: underline dotted;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+
+/* The list */
+.h-list {
+	max-width: 44rem;
+}
+.h-list section {
+	padding: 18px 0;
+	border-top: 1px solid var(--hair);
+}
+.h-list h2 {
+	margin: 2px 0 6px;
+	font-family: var(--serif);
+	font-size: 22px;
+	font-weight: 600;
+}
+.h-list h3 {
+	margin: 14px 0 6px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+.h-list p {
+	margin: 0 0 8px;
+	color: var(--ink-2);
+}
+.h-list dl {
+	display: grid;
+	gap: 4px;
+	margin: 8px 0 0;
+	font-size: 14px;
+}
+.h-list dl div {
+	display: grid;
+	grid-template-columns: 72px 1fr;
+	gap: 8px;
+}
+.h-list dt {
+	color: var(--muted);
+}
+.h-list dd {
+	margin: 0;
+}
+.h-list-ev,
+.h-list-bk {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 14.5px;
+}
+.h-list-ev li {
+	display: grid;
+	grid-template-columns: 72px 1fr;
+	gap: 8px;
+	padding: 3px 0;
+}
+.h-list-ev li > span:first-child {
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+	font-size: 13.5px;
+	padding-top: 1px;
+}
+.h-list-ev li.major > span:last-child {
+	font-weight: 600;
+}
+.h-list-ev .h-link {
+	min-height: 0;
+	font-weight: 400;
+	font-size: 13.5px;
+}
+.h-list-bk li {
+	align-items: baseline;
+	padding: 2px 0;
+}
+.h-q {
+	color: var(--muted);
+	font-weight: 400;
+	font-size: 13.5px;
+}
+
+@media (max-width: 999px) {
+	.history {
+		padding: 16px 16px 100px;
+	}
+	.h-chart {
+		max-width: 420px;
+	}
+	.h-lead {
+		stroke-opacity: 0.45;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
