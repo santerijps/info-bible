@@ -241,6 +241,10 @@ export function Sheet({
 	labelledBy?: string;
 }) {
 	const ref = useRef<HTMLDialogElement>(null);
+	// Callers pass a new onClose on every render; read it through a ref so the dialog
+	// opens once, rather than closing and reopening (and re-animating) on each render.
+	const closeRef = useRef(onClose);
+	closeRef.current = onClose;
 	useEffect(() => {
 		const d = ref.current;
 		if (!d) return;
@@ -250,10 +254,10 @@ export function Sheet({
 		});
 		const onCancel = (e: Event) => {
 			e.preventDefault();
-			onClose();
+			closeRef.current();
 		};
 		const onClick = (e: MouseEvent) => {
-			if (e.target === d) onClose(); // the backdrop
+			if (e.target === d) closeRef.current(); // the backdrop
 		};
 		d.addEventListener("cancel", onCancel);
 		d.addEventListener("click", onClick);
@@ -262,7 +266,7 @@ export function Sheet({
 			d.removeEventListener("click", onClick);
 			if (d.open) d.close();
 		};
-	}, [onClose]);
+	}, []);
 	return (
 		<dialog
 			ref={ref}

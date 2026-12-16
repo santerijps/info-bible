@@ -31,7 +31,12 @@ export function Menu({
 			left: Math.max(8, Math.min(want, window.innerWidth - w - 8)),
 		});
 	}, [anchor, align]);
+	// Read onClose through a ref: callers pass a new one on every render, and re-running
+	// the effect would pull focus back to the first item each time.
+	const closeRef = useRef(onClose);
+	closeRef.current = onClose;
 	useEffect(() => {
+		const onClose = () => closeRef.current();
 		ref.current
 			?.querySelector<HTMLElement>("[aria-current='page'], button, a")
 			?.focus();
@@ -51,7 +56,7 @@ export function Menu({
 			document.removeEventListener("keydown", onKey);
 			document.removeEventListener("pointerdown", onDown);
 		};
-	}, [anchor, onClose]);
+	}, [anchor]);
 	return (
 		<div
 			ref={ref}
