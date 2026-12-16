@@ -170,10 +170,6 @@ const base: Entity[] = [
 		kind: "person",
 		summary:
 			"Jesus of Nazareth, the central figure of the gospel. Matthew presents him as the Messiah, son of David and son of Abraham, who fulfils Israel's Scriptures.",
-		facts: [
-			["Born", "c. 6–4 BC, Bethlehem"],
-			["Died", "c. AD 30–33, Jerusalem"],
-		],
 		aliases: ["Jesus"],
 		placeId: "nazareth",
 	},
@@ -632,10 +628,7 @@ const base: Entity[] = [
 		kind: "person",
 		summary:
 			"A prophet who preached repentance in the Judean wilderness and baptised in the Jordan, Jesus included. Herod Antipas imprisoned and beheaded him.",
-		facts: [
-			["Active", "c. AD 28–29"],
-			["Died", "Machaerus fortress, by Josephus' account"],
-		],
+		facts: [["Active", "c. AD 28–29"]],
 		aliases: ["John the Baptizer", "John", "John’s"],
 		placeId: "jordan-baptism",
 	},

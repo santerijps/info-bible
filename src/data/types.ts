@@ -38,10 +38,20 @@ export interface Entity {
 }
 
 /**
- * A relative: an entity id (lower case, opens that entry) or a plain name,
- * optionally with a short note such as "twin" or "by tradition".
+ * A person (or group) in someone's story: an entity id (lower case, opens that
+ * entry) or a plain name, optionally with a short note such as "twin".
  */
 export type Kin = string | [idOrName: string, note: string];
+
+/** A birth, death or burial. Any part may be missing. */
+export interface LifeEvent {
+	/** "c. 6–4 BC", "AD 44". */
+	when?: string;
+	/** A place id (lower case, opens that entry) or a plain place name. */
+	where?: string;
+	/** How it happened, or where we know it from: "by tradition". */
+	note?: string;
+}
 
 /** A person's fuller profile. Every field is optional; leave out what is not known. */
 export interface Profile {
@@ -53,6 +63,10 @@ export interface Profile {
 	lived?: string;
 	/** How sure that date is, or where it comes from. */
 	dating?: string;
+	born?: LifeEvent;
+	died?: LifeEvent;
+	/** Where they were buried, when the Bible says and it differs from where they died. */
+	buried?: LifeEvent;
 	/** The period of history, in the timeline's words. */
 	era?: string;
 	/** People or nation: "Israelite", "Roman", "Idumean". */
@@ -68,6 +82,8 @@ export interface Profile {
 	spouses?: Kin[];
 	siblings?: Kin[];
 	children?: Kin[];
+	/** People outside the family who matter in their story. */
+	associates?: Kin[];
 	/** Where else to read about them, outside Matthew. */
 	scripture?: string[];
 	/** Commemoration in the Orthodox calendar. */
