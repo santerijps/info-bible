@@ -143,7 +143,7 @@ export function MapView({
 	}, []);
 
 	const target = useMemo(
-		() => fitView(focus, [...also, ...(route ?? [])], zoom, aspect),
+		() => fitView(focus, also, zoom, aspect, route ?? []),
 		[focus, also.join(), route?.join(), zoom, aspect],
 	);
 	const v = useAnimatedView(target);
@@ -312,7 +312,9 @@ export function MapView({
 				})}
 				{alsoIds.map((id) => {
 					const p = pointOf(id);
-					if (!p || !inView(p, u(10)) || isRegion(id)) return null;
+					// A region gets no dot, unless a route starts or ends there.
+					if (!p || !inView(p, u(10))) return null;
+					if (isRegion(id) && !route?.includes(id)) return null;
 					return (
 						<circle
 							key={id}

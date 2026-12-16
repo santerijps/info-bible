@@ -41,17 +41,20 @@ export function fitView(
 	others: string[],
 	zoom: Zoom,
 	aspect: number,
+	/** Places that must be in view whatever the zoom, such as the stops of a route. */
+	required: string[] = [],
 ): ViewBox {
 	const focus = pointOf(focusId) ?? project(35.4, 31.9);
 	const base = ZOOM_HEIGHT[zoom];
-	const pts = [
-		focus,
-		...others.map(pointOf).filter((p): p is [number, number] => !!p),
-	].filter(
+	const known = (ids: string[]) =>
+		ids.map(pointOf).filter((p): p is [number, number] => !!p);
+	// Other places count only when they are near; far ones would zoom the map right out.
+	const near = known(others).filter(
 		(p) =>
 			Math.abs(p[0] - focus[0]) < base * 1.2 &&
 			Math.abs(p[1] - focus[1]) < base * 1.2,
 	);
+	const pts = [focus, ...near, ...known(required)];
 	const xs = pts.map((p) => p[0]);
 	const ys = pts.map((p) => p[1]);
 	const minX = Math.min(...xs);

@@ -7,6 +7,8 @@ import {
 	lerpView,
 	niceScale,
 	placeLabels,
+	pointOf,
+	ZOOMS,
 } from "../src/lib/mapview.ts";
 import { formatRef, key, parseRanges } from "../src/lib/refs.ts";
 import { chapterHref, parseHash } from "../src/lib/route.ts";
@@ -140,6 +142,32 @@ describe("map view", () => {
 		const v = fitView("capernaum", ["nazareth"], "local", 4 / 3);
 		expect(v.w / v.h).toBeCloseTo(4 / 3);
 		expect(v.h).toBeGreaterThanOrEqual(62);
+	});
+
+	test("keeps every route stop in view, at every zoom", () => {
+		const routes = indexedScenes.filter((s) => s.route?.length);
+		expect(routes.length).toBeGreaterThan(0);
+		for (const s of routes) {
+			for (const zoom of ZOOMS) {
+				for (const aspect of [4 / 3, 64 / 52]) {
+					const v = fitView(
+						s.place,
+						s.also ?? [],
+						zoom,
+						aspect,
+						s.route,
+					);
+					for (const id of [s.place, ...s.route!]) {
+						const p = pointOf(id)!;
+						const where = `${s.range} ${id} at ${zoom}`;
+						expect(p[0], where).toBeGreaterThan(v.x);
+						expect(p[0], where).toBeLessThan(v.x + v.w);
+						expect(p[1], where).toBeGreaterThan(v.y);
+						expect(p[1], where).toBeLessThan(v.y + v.h);
+					}
+				}
+			}
+		}
 	});
 
 	test("interpolates views", () => {
