@@ -33,6 +33,45 @@ export interface Entity {
 	at?: [number, number];
 	/** Map location for a person or event, to show on the map from the popup. */
 	placeId?: string;
+	/** For people: the fuller profile behind “More about …”. */
+	profile?: Profile;
+}
+
+/**
+ * A relative: an entity id (lower case, opens that entry) or a plain name,
+ * optionally with a short note such as "twin" or "by tradition".
+ */
+export type Kin = string | [idOrName: string, note: string];
+
+/** A person's fuller profile. Every field is optional; leave out what is not known. */
+export interface Profile {
+	/** What the name means, with its source if the Bible gives it. */
+	meaning?: string;
+	/** Other names, spellings or titles. */
+	otherNames?: string;
+	/** When they lived, short enough for a tag: "c. 1800s BC", "1st century AD". */
+	lived?: string;
+	/** How sure that date is, or where it comes from. */
+	dating?: string;
+	/** The period of history, in the timeline's words. */
+	era?: string;
+	/** People or nation: "Israelite", "Roman", "Idumean". */
+	people?: string;
+	/** Tribe of Israel, for Israelites. */
+	tribe?: string;
+	/** Office or calling: "King of Judah", "Apostle". */
+	role?: string;
+	home?: string;
+	/** A few things they are remembered for, each one short sentence without a full stop. */
+	knownFor?: string[];
+	parents?: Kin[];
+	spouses?: Kin[];
+	siblings?: Kin[];
+	children?: Kin[];
+	/** Where else to read about them, outside Matthew. */
+	scripture?: string[];
+	/** Commemoration in the Orthodox calendar. */
+	feast?: string;
 }
 
 export interface Polity {
