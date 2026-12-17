@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import type { RefObject } from "preact";
+import {
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "preact/hooks";
 import { entityById } from "../data/entities/index.ts";
 import {
 	BOOK_GROUPS,
@@ -17,15 +24,77 @@ import {
 	UNDATED,
 } from "../data/history.ts";
 import {
+	chipWidth,
 	historySpan,
 	historyYear,
+	LINE,
 	layoutHistory,
+	type Measure,
+	MIN_WIDE,
 	type HistoryLayout,
 } from "../lib/history.ts";
 import { Icon } from "./icons.tsx";
 import { TONES } from "./palette.ts";
 
 type Picked = { kind: "event" | "book"; index: number } | null;
+
+/** Measures event labels with the chart's own font (.h-ev), so long ones wrap. */
+function measureLabel(): Measure {
+	const ctx = document.createElement("canvas").getContext("2d");
+	if (!ctx) return (text, bold) => text.length * (bold ? 7 : 6.6);
+	const family = getComputedStyle(document.documentElement)
+		.getPropertyValue("--sans")
+		.trim();
+	return (text, bold) => {
+		ctx.font = `${bold ? 600 : 400} 12.5px ${family || "sans-serif"}`;
+		return ctx.measureText(text).width;
+	};
+}
+
+/** Becomes true once the web fonts have loaded, so text is measured in them. */
+function useFontsReady() {
+	const [ready, setReady] = useState(false);
+	useEffect(() => {
+		let live = true;
+		void document.fonts?.ready.then(() => live && setReady(true));
+		return () => {
+			live = false;
+		};
+	}, []);
+	return ready;
+}
+
+/** The width inside an element's padding, kept up to date. */
+function useContentWidth(ref: RefObject<HTMLElement | null>) {
+	const measure = (el: HTMLElement | null) => {
+		if (!el) return document.documentElement.clientWidth - 32;
+		const cs = getComputedStyle(el);
+		return Math.floor(
+			el.clientWidth -
+				parseFloat(cs.paddingLeft) -
+				parseFloat(cs.paddingRight),
+		);
+	};
+	const [width, setWidth] = useState(() => measure(null));
+	useLayoutEffect(() => {
+		const el = ref.current;
+		if (!el) return;
+		setWidth(measure(el));
+		// Redraw on the next frame, not inside the observer's callback: the new
+		// chart changes the page's height, which would trigger it again at once.
+		let frame = 0;
+		const ro = new ResizeObserver(() => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => setWidth(measure(el)));
+		});
+		ro.observe(el);
+		return () => {
+			cancelAnimationFrame(frame);
+			ro.disconnect();
+		};
+	}, []);
+	return width;
+}
 
 /**
  * The whole story, Adam to AD 70: one line that splits into two kingdoms,
@@ -46,9 +115,13 @@ export function History({
 }) {
 	const [view, setView] = useState<"chart" | "list">("chart");
 	const [picked, setPicked] = useState<Picked>(null);
+	const ref = useRef<HTMLElement>(null);
+	const space = useContentWidth(ref);
+	const phone = narrow && space < MIN_WIDE;
+	const fonts = useFontsReady();
 	const layout = useMemo(
-		() => layoutHistory(narrow, here),
-		[narrow, here?.year, here?.label],
+		() => layoutHistory(phone, here, space, measureLabel()),
+		[phone, space, fonts, here?.year, here?.label],
 	);
 
 	useEffect(() => {
@@ -61,7 +134,7 @@ export function History({
 	}, [picked]);
 
 	return (
-		<main class="history" id="text" tabIndex={-1}>
+		<main class="history" id="text" tabIndex={-1} ref={ref}>
 			<a class="h-back" href={back.href}>
 				<Icon name="left" size={16} /> {back.label}
 			</a>
@@ -133,12 +206,12 @@ function Chart({
 	picked: Picked;
 	onPick: (p: Picked) => void;
 }) {
-	const { cols, narrow } = L;
+	const { cols, narrow, erasInText, booksInText } = L;
 	const isPicked = (kind: "event" | "book", index: number) =>
 		picked?.kind === kind && picked.index === index;
 	return (
 		<svg
-			class="h-chart"
+			class={`h-chart${narrow ? " h-phone" : ""}`}
 			viewBox={`0 0 ${L.width} ${L.height}`}
 			width={L.width}
 			height={L.height}
@@ -163,7 +236,7 @@ function Chart({
 					class={i % 2 ? "h-band-b" : "h-band-a"}
 				/>
 			))}
-			{!narrow && (
+			{!erasInText && (
 				<>
 					<text x="42" y="22" class="h-era">
 						Before history can date
@@ -173,6 +246,10 @@ function Chart({
 							{era.name}
 						</text>
 					))}
+				</>
+			)}
+			{!narrow && (
+				<>
 					{L.ticks.map((t) => (
 						<text
 							key={t.year}
@@ -191,12 +268,14 @@ function Chart({
 							class="h-break"
 						/>
 					))}
-					<text x={cols.book} y={L.y(-2000) - 14} class="h-lane">
-						Books written
-					</text>
+					{!booksInText && (
+						<text x={cols.book} y={L.y(-2000) - 14} class="h-lane">
+							Books written
+						</text>
+					)}
 				</>
 			)}
-			{narrow && (
+			{erasInText && (
 				<text x={cols.text} y="22" class="h-era">
 					Before history can date
 				</text>
@@ -327,17 +406,21 @@ function Chart({
 						x={cols.text - 4}
 						y={p.labelY - 13}
 						width={
-							narrow
+							booksInText
 								? L.width - cols.text
 								: cols.book - cols.text - 16
 						}
-						height="17"
+						height={p.rest ? 17 + LINE : 17}
 						class="h-hit"
 					/>
 					<text x={cols.text} y={p.labelY} class="h-ev">
 						<tspan class="h-yr">{historyYear(p.event.year)}</tspan>{" "}
-						{p.event.label}
-						{p.event.disputed ? " *" : ""}
+						{p.first}
+						{p.rest && (
+							<tspan x={cols.text} dy={LINE}>
+								{p.rest}
+							</tspan>
+						)}
 					</text>
 				</g>
 			))}
@@ -358,7 +441,7 @@ function Chart({
 			)}
 			{L.books.map((p) => {
 				const g = BOOK_GROUPS[p.book.group];
-				const w = p.book.name.length * 6.4 + 24;
+				const w = chipWidth(p.book.name);
 				return (
 					<g
 						key={`b${p.index}`}
@@ -386,7 +469,11 @@ function Chart({
 				);
 			})}
 			<text x={cols.text} y={L.laterY} class="h-later">
-				→ Written after AD 70: {LATER_BOOKS}
+				{L.later.map((line, i) => (
+					<tspan key={i} x={cols.text} dy={i ? LINE : 0}>
+						{line}
+					</tspan>
+				))}
 			</text>
 		</svg>
 	);

@@ -13,8 +13,19 @@ import {
 	SAMARITANS,
 	START,
 } from "../src/data/history.ts";
-import { historyYear, layoutHistory, ROW, scaleY } from "../src/lib/history.ts";
+import {
+	chipWidth,
+	estimate,
+	historyYear,
+	LINE,
+	layoutHistory,
+	ROW,
+	scaleY,
+} from "../src/lib/history.ts";
 import { parseHash } from "../src/lib/route.ts";
+
+/** Positions are sums of fractions; allow for rounding. */
+const EPS = 1e-6;
 
 describe("history route", () => {
 	test("#/history opens the history page", () => {
@@ -79,9 +90,19 @@ describe("history layout", () => {
 		expect(y(-100) - y(-200)).toBeGreaterThan(y(-1900) - y(-2000));
 	});
 
-	for (const narrow of [false, true]) {
-		const L = layoutHistory(narrow, { year: 28, label: "Matthew 4" });
-		const name = narrow ? "narrow" : "wide";
+	for (const [name, narrow, width] of [
+		["wide", false, 960],
+		["two book columns", false, 880],
+		["one book column", false, 720],
+		["books in the text", false, 600],
+		["narrow", true, 960],
+	] as const) {
+		const L = layoutHistory(
+			narrow,
+			{ year: 28, label: "Matthew 4" },
+			width,
+		);
+		const booksApart = !L.booksInText;
 
 		test(`${name}: every event and book is placed once`, () => {
 			expect(L.events.map((e) => e.index).sort((a, b) => a - b)).toEqual(
@@ -102,21 +123,75 @@ describe("history layout", () => {
 				...L.labels.map((l) => l.labelY),
 				...L.events.map((e) => e.labelY),
 				...(L.here ? [L.here.labelY] : []),
-				...(narrow ? L.books.map((b) => b.labelY) : []),
+				...(booksApart ? [] : L.books.map((b) => b.labelY)),
 			].sort((a, b) => a - b);
 			for (let i = 1; i < textCol.length; i++)
 				expect(textCol[i]! - textCol[i - 1]!).toBeGreaterThanOrEqual(
-					ROW,
+					ROW - EPS,
 				);
-			if (!narrow) {
+			if (booksApart) {
 				const byCol = new Map<number, number[]>();
 				for (const b of L.books)
 					byCol.set(b.x, [...(byCol.get(b.x) ?? []), b.labelY]);
 				for (const ys of byCol.values()) {
 					ys.sort((a, b) => a - b);
 					for (let i = 1; i < ys.length; i++)
-						expect(ys[i]! - ys[i - 1]!).toBeGreaterThanOrEqual(22);
+						expect(ys[i]! - ys[i - 1]!).toBeGreaterThanOrEqual(
+							22 - EPS,
+						);
 				}
+			}
+		});
+
+		test(`${name}: a wrapped label's second line clears the next label`, () => {
+			const col = [
+				...L.labels.map((l) => ({ y: l.labelY, lines: 1 })),
+				...L.events.map((e) => ({
+					y: e.labelY,
+					lines: e.rest ? 2 : 1,
+				})),
+				...(L.here ? [{ y: L.here.labelY, lines: 1 }] : []),
+				...(booksApart
+					? []
+					: L.books.map((b) => ({ y: b.labelY, lines: 1 }))),
+			].sort((a, b) => a.y - b.y);
+			for (let i = 1; i < col.length; i++)
+				expect(col[i]!.y - col[i - 1]!.y).toBeGreaterThanOrEqual(
+					ROW + (col[i - 1]!.lines - 1) * LINE - EPS,
+				);
+		});
+
+		test(`${name}: every line of an event fits beside the line`, () => {
+			const max =
+				(L.booksInText ? L.width - 6 : L.cols.book - 14) - L.cols.text;
+			for (const e of L.events) {
+				const lines = [
+					`${historyYear(e.event.year)} ${e.first}`,
+					...(e.rest ? [e.rest] : []),
+				];
+				for (const line of lines)
+					expect(
+						estimate(line, !!e.event.major),
+						line,
+					).toBeLessThanOrEqual(max);
+			}
+		});
+
+		test(`${name}: book chips never touch and stay inside`, () => {
+			const chips = L.books.map((b) => ({
+				name: b.book.name,
+				x0: b.x,
+				x1: b.x + chipWidth(b.book.name),
+				y: b.labelY,
+			}));
+			for (const a of chips) {
+				expect(a.x1, a.name).toBeLessThanOrEqual(L.width);
+				for (const b of chips)
+					if (a !== b && Math.abs(a.y - b.y) < 20)
+						expect(
+							a.x1 <= b.x0 || b.x1 <= a.x0,
+							`${a.name} / ${b.name}`,
+						).toBe(true);
 			}
 		});
 

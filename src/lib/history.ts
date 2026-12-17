@@ -13,6 +13,7 @@ import {
 	type HistoryEra,
 	type HistoryEvent,
 	JUDAH,
+	LATER_BOOKS,
 	NORTH,
 	PEOPLE,
 	POWERS,
@@ -70,6 +71,10 @@ export interface PlacedEvent {
 	y: number;
 	/** Baseline of the label, pushed down so labels never overlap. */
 	labelY: number;
+	/** The label after the year, on the first line. */
+	first: string;
+	/** What did not fit on the first line, one LINE below it. */
+	rest?: string;
 }
 export interface PlacedBook {
 	book: HistoryBook;
@@ -96,6 +101,10 @@ export interface HistoryLayout {
 	width: number;
 	height: number;
 	narrow: boolean;
+	/** Era names sit in the text column, not at the left edge. */
+	erasInText: boolean;
+	/** Books sit in the text column, not in columns of their own. */
+	booksInText: boolean;
 	cols: Columns;
 	/** Top of the dated part; above it, the undated beginning. */
 	top: number;
@@ -119,14 +128,18 @@ export interface HistoryLayout {
 	books: PlacedBook[];
 	/** Where the reader is, if given. */
 	here?: { y: number; labelY: number; label: string };
-	/** Baseline of the note on books written after 70. */
+	/** Baseline of the note on books written after 70, and its lines. */
 	laterY: number;
+	later: string[];
 }
 
 const TICKS = [-2000, -1500, -1000, -800, -600, -400, -200, -100, 1, 50];
 
-/** Pushes each item down until it is at least `gap` below the one before. */
-export function flow<T extends { want: number; gap: number }>(
+/**
+ * Pushes each item down until it is at least `gap` below the one before, or
+ * below the last line of the one before, if that one has `extra` lines' height.
+ */
+export function flow<T extends { want: number; gap: number; extra?: number }>(
 	items: T[],
 ): (T & { at: number })[] {
 	let last = -Infinity;
@@ -134,40 +147,116 @@ export function flow<T extends { want: number; gap: number }>(
 		.sort((a, b) => a.want - b.want)
 		.map((it) => {
 			const at = Math.max(it.want, last + it.gap);
-			last = at;
+			last = at + (it.extra ?? 0);
 			return { ...it, at };
 		});
 }
 
+/** From one baseline to the next in a wrapped label. */
+export const LINE = 15;
+
+/** How wide a label is drawn, in px; the page measures it with the real font. */
+export type Measure = (text: string, bold: boolean) => number;
+/** A rough measure, for tests: a little wider than the real font. */
+export const estimate: Measure = (text, bold) => text.length * (bold ? 7 : 6.6);
+
+/** Splits text at a space so its first line fits `max`; the rest is the second. */
+export function wrap(
+	text: string,
+	max: number,
+	measure: Measure,
+	bold = false,
+): [string, string?] {
+	if (measure(text, bold) <= max) return [text];
+	const words = text.split(" ");
+	let n = words.length - 1;
+	while (n > 1 && measure(words.slice(0, n).join(" "), bold) > max) n--;
+	return [words.slice(0, n).join(" "), words.slice(n).join(" ")];
+}
+
+/** The full layout's width; wider screens scale it. */
+export const WIDE = 960;
+/** From this width the full layout is drawn, scaled down a little if need be. */
+const FULL_FROM = 900;
+/** Below this width the chart takes the phone layout. */
+export const MIN_WIDE = 560;
+/** Room the event text needs. */
+const EVENT_TEXT = 340;
+
+/** A book chip's width: as long as its name. */
+export function chipWidth(name: string) {
+	return name.length * 6.4 + 24;
+}
+const WIDEST_CHIP = Math.ceil(
+	Math.max(...HISTORY_BOOKS.map((b) => chipWidth(b.name))),
+);
+/** The step between two book columns, so no chip reaches the next. */
+const BOOK_COL = WIDEST_CHIP + 6;
+
+/**
+ * The phone layout is a fixed 340 wide. From FULL_FROM the full layout is WIDE,
+ * scaled to fit. In between the chart is drawn at the `available` width: era
+ * names move into the text column, and the books keep two columns at the
+ * right, then one, then join the text column.
+ */
 export function layoutHistory(
 	narrow: boolean,
 	here?: { year: number; label: string },
+	available = WIDE,
+	measure: Measure = estimate,
 ): HistoryLayout {
 	const zoom = narrow ? 0.36 : 0.42;
 	const top = 150;
 	const y = scaleY(top, zoom);
-	const width = narrow ? 340 : 960;
-	const cols: Columns = narrow
-		? {
-				rail: 2,
-				railWidth: 6,
-				main: 40,
-				north: 26,
-				diaspora: 54,
-				text: 72,
-				book: 82,
-				bookStep: 0,
-			}
-		: {
-				rail: 8,
-				railWidth: 16,
-				main: 300,
-				north: 272,
-				diaspora: 328,
-				text: 360,
-				book: 712,
-				bookStep: 120,
-			};
+	const full = !narrow && available >= FULL_FROM;
+	const width = narrow ? 340 : full ? WIDE : Math.round(available);
+	const erasInText = !full;
+	let cols: Columns;
+	if (narrow)
+		cols = {
+			rail: 2,
+			railWidth: 6,
+			main: 40,
+			north: 26,
+			diaspora: 54,
+			text: 72,
+			book: 82,
+			bookStep: 0,
+		};
+	else if (full)
+		cols = {
+			rail: 8,
+			railWidth: 16,
+			main: 300,
+			north: 272,
+			diaspora: 328,
+			text: 360,
+			book: 712,
+			bookStep: 120,
+		};
+	else {
+		// No era names on the left: the lines move in, next to the year ticks.
+		const text = 210;
+		// The book columns hug the right edge, the last one wide enough for any chip.
+		const room = width - text - EVENT_TEXT - 12 - WIDEST_CHIP;
+		const bookCols = room < 0 ? 0 : room < BOOK_COL ? 1 : 2;
+		cols = {
+			rail: 8,
+			railWidth: 16,
+			main: 150,
+			north: 122,
+			diaspora: 178,
+			text,
+			book:
+				bookCols > 0
+					? width - WIDEST_CHIP - (bookCols - 1) * BOOK_COL - 2
+					: text + 10,
+			bookStep: bookCols > 1 ? BOOK_COL : 0,
+		};
+	}
+	const booksInText = narrow || (!full && cols.book === cols.text + 10);
+	// How far event text may run: to the edge, or to the book columns.
+	const textMax = (booksInText ? width - 6 : cols.book - 14) - cols.text;
 
 	const eras = HISTORY_ERAS.map((era) => ({
 		era,
@@ -238,7 +327,12 @@ export function layoutHistory(
 
 	// The text column: undated items, strand and era names, events, and on
 	// narrow screens the books too, pushed down so nothing overlaps.
-	type Item = { want: number; gap: number; put: (at: number) => void };
+	type Item = {
+		want: number;
+		gap: number;
+		extra?: number;
+		put: (at: number) => void;
+	};
 	const labels: PlacedLabel[] = [];
 	const events: PlacedEvent[] = [];
 	const books: PlacedBook[] = [];
@@ -252,7 +346,7 @@ export function layoutHistory(
 				labels.push({ text, labelY: at, kind: "undated", y: dot }),
 		});
 	});
-	if (narrow)
+	if (erasInText)
 		for (const { era, y0 } of eras)
 			items.push({
 				want: y0 - 4,
@@ -269,9 +363,17 @@ export function layoutHistory(
 		});
 	HISTORY_EVENTS.forEach((event, index) => {
 		const ey = y(event.year);
+		const year = historyYear(event.year);
+		const [line, rest] = wrap(
+			`${year} ${event.label}${event.disputed ? " *" : ""}`,
+			textMax,
+			measure,
+			event.major,
+		);
 		items.push({
 			want: ey + 4,
 			gap: ROW,
+			extra: rest ? LINE : 0,
 			put: (at) =>
 				events.push({
 					event,
@@ -279,6 +381,8 @@ export function layoutHistory(
 					x: event.north ? cols.north : cols.main,
 					y: ey,
 					labelY: at,
+					first: line.slice(year.length + 1),
+					rest,
 				}),
 		});
 	});
@@ -296,7 +400,7 @@ export function layoutHistory(
 		index,
 		want: y(book.from) + 4,
 	}));
-	if (narrow)
+	if (booksInText)
 		for (const b of bookItems)
 			items.push({
 				want: b.want,
@@ -316,14 +420,31 @@ export function layoutHistory(
 		bottom = Math.max(bottom, it.at);
 	}
 
-	// Wide screens: books in two columns of their own, each in the first that is free.
-	if (!narrow) {
-		const free = [-Infinity, -Infinity];
+	// Wider screens: books in one or two columns of their own, each at its year in
+	// the first column that is free, or as soon after as one is. A chip wider than
+	// the step between columns must not touch the chip beside it, nor pass the
+	// chart's right edge.
+	if (!booksInText) {
+		const n = cols.bookStep ? 2 : 1;
+		const last: ({ at: number; w: number } | undefined)[] = [];
+		const fits = (c: number, at: number, w: number) => {
+			const end = last[c];
+			if (end && end.at + 22 > at) return false;
+			if (cols.book + c * cols.bookStep + w > width) return false;
+			const beside = last[1 - c];
+			if (n < 2 || !beside || at - beside.at >= 20) return true;
+			const left = c === 0 ? w : beside.w;
+			return left + 4 <= cols.bookStep;
+		};
 		for (const b of bookItems.sort((a, b) => a.want - b.want)) {
-			let c = free.findIndex((end) => end + 22 <= b.want);
-			if (c < 0) c = free[0]! <= free[1]! ? 0 : 1;
-			const at = Math.max(b.want, free[c]! + 22);
-			free[c] = at;
+			const w = chipWidth(b.book.name);
+			let at = b.want;
+			let c = -1;
+			while (c < 0) {
+				for (let i = 0; i < n && c < 0; i++) if (fits(i, at, w)) c = i;
+				if (c < 0) at += 1;
+			}
+			last[c] = { at, w };
 			books.push({
 				book: b.book,
 				index: b.index,
@@ -335,10 +456,17 @@ export function layoutHistory(
 	}
 
 	const laterY = Math.max(bottom, y(END)) + 44;
+	const later = wrap(
+		`→ Written after AD 70: ${LATER_BOOKS}`,
+		width - 6 - cols.text,
+		measure,
+	).filter((l): l is string => !!l);
 	return {
 		width,
-		height: laterY + 24,
+		height: laterY + (later.length - 1) * LINE + 24,
 		narrow,
+		erasInText,
+		booksInText,
 		cols,
 		top,
 		y,
@@ -354,6 +482,7 @@ export function layoutHistory(
 		books,
 		here: hereOut,
 		laterY,
+		later,
 	};
 }
 
