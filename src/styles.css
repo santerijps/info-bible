@@ -1680,7 +1680,7 @@ dialog.sheet[open] {
 	align-items: center;
 	gap: 4px;
 	min-height: 40px;
-	margin-top: 4px;
+	margin: 4px 16px 6px;
 	font-size: 14px;
 	font-weight: 550;
 	color: var(--accent);
