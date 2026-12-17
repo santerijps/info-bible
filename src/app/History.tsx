@@ -6,9 +6,11 @@ import {
 	useRef,
 	useState,
 } from "preact/hooks";
+import { type BookAuthor, type BookInfo, BOOK_INFO } from "../data/books.ts";
 import { entityById } from "../data/entities/index.ts";
 import {
 	BOOK_GROUPS,
+	type HistoryBook,
 	DIASPORA,
 	HISTORY_BOOKS,
 	HISTORY_ERAS,
@@ -33,8 +35,12 @@ import {
 	MIN_WIDE,
 	type HistoryLayout,
 } from "../lib/history.ts";
+import { mentions } from "../lib/book.ts";
+import { chapterOf, formatRef, verseOf } from "../lib/refs.ts";
+import { chapterHref } from "../lib/route.ts";
 import { Icon } from "./icons.tsx";
 import { TONES } from "./palette.ts";
+import { profileTags } from "./Popup.tsx";
 
 type Picked = { kind: "event" | "book"; index: number } | null;
 
@@ -491,6 +497,17 @@ function Detail({
 }) {
 	const ev = picked.kind === "event" ? HISTORY_EVENTS[picked.index]! : null;
 	const bk = picked.kind === "book" ? HISTORY_BOOKS[picked.index]! : null;
+	const info = bk && BOOK_INFO[bk.name];
+	if (bk && info)
+		return (
+			<BookDetail
+				key={picked.index}
+				bk={bk}
+				info={info}
+				onClose={onClose}
+				onOpenEntity={onOpenEntity}
+			/>
+		);
 	const entity = ev?.entityId ? entityById.get(ev.entityId) : undefined;
 	return (
 		<div class="h-detail" role="status">
@@ -521,6 +538,178 @@ function Detail({
 			>
 				<Icon name="x" />
 			</button>
+		</div>
+	);
+}
+
+type BookTab = "book" | "author";
+
+/** The card for a tapped book: what it is about, and who wrote it, in two tabs. */
+function BookDetail({
+	bk,
+	info,
+	onClose,
+	onOpenEntity,
+}: {
+	bk: HistoryBook;
+	info: BookInfo;
+	onClose: () => void;
+	onOpenEntity: (id: string) => void;
+}) {
+	const [tab, setTab] = useState<BookTab>("book");
+	const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+	const one = info.authors.length === 1 ? info.authors[0]! : null;
+	const tabs: [BookTab, string][] = [
+		["book", "The book"],
+		[
+			"author",
+			info.authors.length > 1
+				? "The authors"
+				: one && !info.unnamed
+					? `The author · ${one.short ?? one.name.split(/[ ,]/)[0]}`
+					: "The author",
+		],
+	];
+	const onKey = (ev: KeyboardEvent, i: number) => {
+		if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key)) return;
+		ev.preventDefault();
+		const to =
+			ev.key === "Home" ? 0 : ev.key === "End" ? 1 : (i + 1) % 2;
+		setTab(tabs[to]![0]);
+		tabRefs.current[to]?.focus();
+	};
+	// Where Matthew mentions the writer, if he has an entry.
+	const refsOf = info.authors.find((a) => a.id && mentions().get(a.id)?.length);
+	const refs = refsOf ? mentions().get(refsOf.id!)! : [];
+	return (
+		<section class="h-detail h-book-card" aria-labelledby="h-book-title">
+			<div>
+				<p class="kicker">
+					Written {historySpan(bk.from, bk.to)} ·{" "}
+					{BOOK_GROUPS[bk.group].name}
+				</p>
+				<h2 class="h-detail-t" id="h-book-title">
+					{bk.name}
+				</h2>
+				<div class="h-tabs" role="tablist" aria-label={`About ${bk.name}`}>
+					{tabs.map(([t, label], i) => (
+						<button
+							key={t}
+							ref={(el) => {
+								tabRefs.current[i] = el;
+							}}
+							type="button"
+							role="tab"
+							id={`h-tab-${t}`}
+							aria-selected={t === tab ? "true" : "false"}
+							aria-controls="h-tabpanel"
+							tabIndex={t === tab ? 0 : -1}
+							onClick={() => setTab(t)}
+							onKeyDown={(ev) => onKey(ev, i)}
+						>
+							{label}
+						</button>
+					))}
+				</div>
+				<div id="h-tabpanel" role="tabpanel" aria-labelledby={`h-tab-${tab}`}>
+					{tab === "book" ? (
+						<>
+							<p class="h-book-sum">{info.summary}</p>
+							{(info.length || info.worship) && (
+								<dl class="h-book-facts">
+									{info.length && (
+										<div>
+											<dt>Length</dt>
+											<dd>{info.length}</dd>
+										</div>
+									)}
+									{info.worship && (
+										<div>
+											<dt>In worship</dt>
+											<dd>{info.worship}</dd>
+										</div>
+									)}
+								</dl>
+							)}
+						</>
+					) : (
+						<>
+							{info.unnamed && <p class="h-book-quiet">{info.unnamed}</p>}
+							{info.authors.map((a) => (
+								<Author key={a.name} a={a} onOpenEntity={onOpenEntity} />
+							))}
+							{info.also && <p class="h-book-quiet">{info.also}</p>}
+							{bk.note && <p class="h-book-quiet">{bk.note}</p>}
+						</>
+					)}
+				</div>
+				{refs.length > 0 && (
+					<nav
+						class="pop-refs h-book-refs"
+						aria-label={`Where Matthew mentions ${refsOf!.name}`}
+					>
+						<span class="lbl">In Matthew</span>
+						{refs.slice(0, 8).map((k) => (
+							<a key={k} href={chapterHref(chapterOf(k), verseOf(k))}>
+								{formatRef(k)}
+							</a>
+						))}
+						{refs.length > 8 && (
+							<span class="lbl">+{refs.length - 8} more</span>
+						)}
+					</nav>
+				)}
+			</div>
+			<button
+				type="button"
+				class="icon-btn"
+				aria-label="Close"
+				onClick={onClose}
+			>
+				<Icon name="x" />
+			</button>
+		</section>
+	);
+}
+
+/** One writer of a book: name, tags, a few lines, and the way to their entry. */
+function Author({
+	a,
+	onOpenEntity,
+}: {
+	a: BookAuthor;
+	onOpenEntity: (id: string) => void;
+}) {
+	const entity = a.id ? entityById.get(a.id) : undefined;
+	const profile = entity?.profile;
+	const tags = profile ? profileTags(profile) : [a.lived, a.role];
+	const feast = profile?.feast ?? a.feast;
+	return (
+		<div class="h-author">
+			<p class="h-author-n">
+				{a.name}
+				{a.tradition && <span> by tradition</span>}
+			</p>
+			{tags.some(Boolean) && (
+				<ul class="pop-tags" aria-label="In brief">
+					{tags.filter(Boolean).map((t) => (
+						<li key={t}>{t}</li>
+					))}
+				</ul>
+			)}
+			<p class="h-book-sum">
+				{a.summary}
+				{feast && ` Feast: ${feast}.`}
+			</p>
+			{entity && (
+				<button
+					type="button"
+					class="h-link"
+					onClick={() => onOpenEntity(entity.id)}
+				>
+					More about {entity.name.split(",")[0]}
+				</button>
+			)}
 		</div>
 	);
 }

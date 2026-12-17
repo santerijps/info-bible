@@ -2070,6 +2070,99 @@ dialog.sheet.tall .grabber::after {
 	border-radius: var(--radius);
 	box-shadow: var(--shadow-pop);
 }
+/* A book: what it is about, and who wrote it, in two tabs */
+.h-detail.h-book-card {
+	width: min(480px, calc(100vw - 24px));
+	max-height: calc(100dvh - var(--top) - 32px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 16px 10px 18px 20px;
+}
+.h-book-card .h-detail-t {
+	font-size: 24px;
+	line-height: 1.2;
+}
+.h-tabs {
+	display: flex;
+	gap: 4px;
+	margin: 10px 0 14px;
+	border-bottom: 1px solid var(--hair);
+}
+.h-tabs button {
+	min-height: 44px;
+	margin-bottom: -1px;
+	padding: 0 12px;
+	border: none;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	background: none;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--muted);
+	cursor: pointer;
+}
+.h-tabs button:first-child {
+	padding-left: 0;
+}
+.h-tabs button[aria-selected="true"] {
+	color: var(--ink);
+	border-bottom-color: var(--accent);
+}
+.h-book-sum {
+	margin: 0 0 10px;
+	font-family: var(--serif);
+	font-size: 16px;
+	line-height: 1.55;
+	text-wrap: pretty;
+}
+.h-book-quiet {
+	margin: 0 0 10px;
+	font-size: 13.5px;
+	line-height: 1.5;
+	color: var(--muted);
+}
+.h-book-facts {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 14px;
+	margin: 0;
+	font-size: 13.5px;
+	line-height: 1.5;
+}
+.h-book-facts > div {
+	display: contents;
+}
+.h-book-facts dt {
+	color: var(--muted);
+}
+.h-book-facts dd {
+	margin: 0;
+}
+.h-author + .h-author {
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid var(--hair);
+}
+.h-author-n {
+	margin: 0 0 8px;
+	font-family: var(--serif);
+	font-size: 18px;
+	font-weight: 600;
+}
+.h-author-n span {
+	font-family: var(--sans);
+	font-size: 12.5px;
+	font-weight: 400;
+	color: var(--muted);
+}
+.h-author .h-link {
+	min-height: 44px;
+	margin-top: -6px;
+}
+.h-book-refs {
+	margin: 14px 0 0;
+}
 .h-detail > div {
 	flex: 1;
 }

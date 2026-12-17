@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { BOOK_INFO } from "../src/data/books.ts";
 import { entityById } from "../src/data/entities/index.ts";
 import {
 	DIASPORA,
@@ -73,6 +74,23 @@ describe("history data", () => {
 		expect(HISTORY_ERAS.at(-1)!.to).toBe(END);
 		for (let i = 1; i < HISTORY_ERAS.length; i++)
 			expect(HISTORY_ERAS[i]!.from).toBe(HISTORY_ERAS[i - 1]!.to);
+	});
+
+	test("every book has a summary and an author tab, linking only to entries that exist", () => {
+		for (const b of HISTORY_BOOKS) {
+			const info = BOOK_INFO[b.name];
+			expect(info, b.name).toBeDefined();
+			expect(info!.summary.length, b.name).toBeGreaterThan(0);
+			expect(
+				info!.authors.length > 0 || !!info!.unnamed,
+				b.name,
+			).toBe(true);
+			for (const a of info!.authors)
+				if (a.id) expect(entityById.has(a.id), a.id).toBe(true);
+		}
+		const names = new Set(HISTORY_BOOKS.map((b) => b.name));
+		for (const name of Object.keys(BOOK_INFO))
+			expect(names.has(name), name).toBe(true);
 	});
 
 	test("powers do not overlap one another", () => {

@@ -131,13 +131,18 @@ function EntityBody({
 	);
 }
 
-/** One row of tags under the summary: when, which people or tribe, what role. */
-function Tags({ p }: { p: Profile }) {
-	const tags = [
+/** When, which people or tribe, what role: the tags under a person's summary. */
+export function profileTags(p: Profile): string[] {
+	return [
 		p.lived,
 		p.tribe ? `Tribe of ${p.tribe.split(",")[0]}` : p.people,
 		p.role?.split(/[;,]/)[0],
 	].filter((t): t is string => !!t);
+}
+
+/** One row of tags under the summary: when, which people or tribe, what role. */
+function Tags({ p }: { p: Profile }) {
+	const tags = profileTags(p);
 	if (!tags.length) return null;
 	return (
 		<ul class="pop-tags" aria-label="In brief">
