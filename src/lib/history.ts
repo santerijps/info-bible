@@ -194,8 +194,9 @@ const WIDEST_CHIP = Math.ceil(
 const BOOK_COL = WIDEST_CHIP + 6;
 
 /**
- * The phone layout is a fixed 340 wide. From FULL_FROM the full layout is WIDE,
- * scaled to fit. In between the chart is drawn at the `available` width: era
+ * The phone layout is drawn at the `available` width, at least 340. From
+ * FULL_FROM the full layout is WIDE, scaled to fit. In between the chart is
+ * drawn at the `available` width too: era
  * names move into the text column, and the books keep two columns at the
  * right, then one, then join the text column.
  */
@@ -209,7 +210,13 @@ export function layoutHistory(
 	const top = 150;
 	const y = scaleY(top, zoom);
 	const full = !narrow && available >= FULL_FROM;
-	const width = narrow ? 340 : full ? WIDE : Math.round(available);
+	// The phone layout is drawn at the width it has too, but never under 340:
+	// narrower screens scale it down.
+	const width = narrow
+		? Math.max(340, Math.round(available))
+		: full
+			? WIDE
+			: Math.round(available);
 	const erasInText = !full;
 	let cols: Columns;
 	if (narrow)

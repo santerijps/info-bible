@@ -95,7 +95,8 @@ describe("history layout", () => {
 		["two book columns", false, 880],
 		["one book column", false, 720],
 		["books in the text", false, 600],
-		["narrow", true, 960],
+		["narrow", true, 340],
+		["wider phone", true, 520],
 	] as const) {
 		const L = layoutHistory(
 			narrow,

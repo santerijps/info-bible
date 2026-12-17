@@ -2192,9 +2192,6 @@ dialog.sheet.tall .grabber::after {
 	.history {
 		padding: 16px 16px 100px;
 	}
-	.h-chart.h-phone {
-		max-width: 420px;
-	}
 	.h-lead {
 		stroke-opacity: 0.45;
 	}

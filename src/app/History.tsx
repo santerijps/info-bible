@@ -211,7 +211,7 @@ function Chart({
 		picked?.kind === kind && picked.index === index;
 	return (
 		<svg
-			class={`h-chart${narrow ? " h-phone" : ""}`}
+			class="h-chart"
 			viewBox={`0 0 ${L.width} ${L.height}`}
 			width={L.width}
 			height={L.height}
