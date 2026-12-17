@@ -216,7 +216,8 @@ function Chart({
 					/>
 					{!narrow && y1 - y0 > power.label.length * 6 + 12 && (
 						<text
-							transform={`translate(${cols.rail + 12} ${y0 + 6}) rotate(90)`}
+							transform={`translate(${cols.rail + cols.railWidth / 2} ${y0 + 6}) rotate(90)`}
+							dominant-baseline="central"
 							class="h-power-t"
 						>
 							{power.label}

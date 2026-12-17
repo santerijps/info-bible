@@ -1933,6 +1933,10 @@ dialog.sheet.tall .grabber::after {
 .h-power {
 	opacity: 0.8;
 }
+/* Over the dark paper a see-through bar darkens, and its dark label loses contrast. */
+:root[data-theme="dark"] .h-power {
+	opacity: 1;
+}
 .h-chart .h-power-t {
 	font-size: 11px;
 	font-weight: 550;
