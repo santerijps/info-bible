@@ -824,35 +824,99 @@ dialog.sheet {
 	overscroll-behavior: contain;
 	border: 0;
 	border-radius: 22px 22px 0 0;
-	padding: 8px 20px max(24px, env(safe-area-inset-bottom));
+	padding: 0 20px max(24px, env(safe-area-inset-bottom));
 	background: var(--surface);
 	color: var(--ink);
 	box-shadow: var(--shadow-pop);
 	font-size: 15px;
 	line-height: 1.55;
 }
+/* The backdrop darkens as the sheet rises; Sheet.tsx sets --sheet-dim. */
 dialog.sheet::backdrop {
 	background: var(--dim);
+	opacity: var(--sheet-dim, 1);
+	transition: opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.sheet[data-dragging]::backdrop {
+	transition: none;
+}
+dialog.sheet[data-dragging] {
+	user-select: none;
 }
 dialog.sheet.tall {
 	height: calc(100dvh - 48px);
-	padding: 8px 0 max(24px, env(safe-area-inset-bottom));
+	padding: 0 0 max(24px, env(safe-area-inset-bottom));
+	view-transition-name: ctx-sheet;
 }
-dialog.sheet[open] {
-	animation: sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+/* Half open, the rest of the sheet waits below the screen: drag up to read it. */
+dialog.sheet[data-stop="half"] {
+	overflow-y: hidden;
 }
-@keyframes sheet-in {
+.grabber {
+	display: block;
+	position: relative;
+	width: 100%;
+	height: 20px;
+	margin: 0 0 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: grab;
+	touch-action: none;
+}
+.grabber::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 8px;
+	width: 40px;
+	height: 5px;
+	margin-left: -20px;
+	border-radius: 3px;
+	background: var(--hair-2);
+}
+dialog.sheet.tall .grabber {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	height: 28px;
+	margin: 0;
+	background: var(--surface);
+}
+dialog.sheet.tall .grabber::after {
+	top: 10px;
+}
+.sheet-head,
+.sheet-tabs {
+	touch-action: none;
+}
+
+/* Dock to sheet: the dock's map grows into the sheet's map (App.tsx). */
+::view-transition-group(*) {
+	animation-duration: 0.3s;
+	animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-new(ctx-sheet) {
+	animation: sheet-rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes dock-in {
 	from {
-		transform: translateY(40px);
+		transform: translateY(12px) scale(0.98);
 		opacity: 0;
 	}
 }
-.grabber {
-	width: 40px;
-	height: 5px;
-	border-radius: 3px;
-	background: var(--hair-2);
-	margin: 0 auto 12px;
+@keyframes sheet-rise {
+	from {
+		transform: translateY(45%);
+		opacity: 0;
+	}
+}
+/* The two maps differ in shape: stretch both images to the box as it grows. */
+::view-transition-old(ctx-map),
+::view-transition-new(ctx-map) {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 .sheet .pop {
 	position: static;
@@ -1559,6 +1623,8 @@ dialog.sheet[open] {
 		box-shadow: 0 10px 30px -10px rgb(41 36 31 / 35%);
 		cursor: pointer;
 		color: var(--ink);
+		touch-action: none; /* a swipe up opens the sheet */
+		animation: dock-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 	.dock-map {
 		flex: none;
@@ -1568,6 +1634,10 @@ dialog.sheet[open] {
 		overflow: hidden;
 		border: 1px solid var(--hair);
 		background: var(--sea);
+		view-transition-name: ctx-map;
+	}
+	.sheet .map-wrap {
+		view-transition-name: ctx-map;
 	}
 	.dock-map .map-svg {
 		width: 100%;

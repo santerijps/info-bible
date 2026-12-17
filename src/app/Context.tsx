@@ -1,3 +1,4 @@
+import { useRef } from "preact/hooks";
 import { entityById } from "../data/entities/index.ts";
 import { eraById } from "../data/eras.ts";
 import { ZOOMS, ZOOM_LABEL, type ViewBox, type Zoom } from "../lib/mapview.ts";
@@ -197,11 +198,24 @@ export function Dock({
 	onOpen: () => void;
 }) {
 	const d = describe(state);
+	// A swipe up on the dock opens the sheet, as a tap does.
+	const swipe = useRef<number | null>(null);
 	return (
 		<button
 			type="button"
 			class="dock"
 			onClick={onOpen}
+			onTouchStart={(e) => {
+				swipe.current = e.touches[0]?.clientY ?? null;
+			}}
+			onTouchMove={(e) => {
+				const y = e.touches[0]?.clientY;
+				if (swipe.current === null || y === undefined) return;
+				if (swipe.current - y > 24) {
+					swipe.current = null;
+					onOpen();
+				}
+			}}
 			aria-haspopup="dialog"
 		>
 			<span class="dock-map" aria-hidden="true">

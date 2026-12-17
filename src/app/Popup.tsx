@@ -501,6 +501,7 @@ function Head({
 				type="button"
 				class="icon-btn"
 				aria-label="Close"
+				data-sheet-close
 				onClick={onClose}
 			>
 				<Icon name="x" />
@@ -605,59 +606,5 @@ export function FloatingPopup({
 		>
 			{children}
 		</div>
-	);
-}
-
-/** Mobile (and fallback) bottom sheet: a modal <dialog>, so focus is trapped and Escape closes it. */
-export function Sheet({
-	children,
-	onClose,
-	tall,
-	label,
-	labelledBy,
-}: {
-	children: ComponentChildren;
-	onClose: () => void;
-	tall?: boolean;
-	label?: string;
-	labelledBy?: string;
-}) {
-	const ref = useRef<HTMLDialogElement>(null);
-	// Callers pass a new onClose on every render; read it through a ref so the dialog
-	// opens once, rather than closing and reopening (and re-animating) on each render.
-	const closeRef = useRef(onClose);
-	closeRef.current = onClose;
-	useEffect(() => {
-		const d = ref.current;
-		if (!d) return;
-		if (!d.open) d.showModal();
-		d.querySelector<HTMLElement>("#pop-title, .sheet-head h2")?.focus({
-			preventScroll: true,
-		});
-		const onCancel = (e: Event) => {
-			e.preventDefault();
-			closeRef.current();
-		};
-		const onClick = (e: MouseEvent) => {
-			if (e.target === d) closeRef.current(); // the backdrop
-		};
-		d.addEventListener("cancel", onCancel);
-		d.addEventListener("click", onClick);
-		return () => {
-			d.removeEventListener("cancel", onCancel);
-			d.removeEventListener("click", onClick);
-			if (d.open) d.close();
-		};
-	}, []);
-	return (
-		<dialog
-			ref={ref}
-			class={`sheet${tall ? " tall" : ""}`}
-			aria-label={label}
-			aria-labelledby={labelledBy}
-		>
-			<div class="grabber" aria-hidden="true" />
-			{children}
-		</dialog>
 	);
 }

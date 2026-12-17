@@ -25,12 +25,12 @@ import { ChapterMenu, Menu, SettingsMenu } from "./Menus.tsx";
 import {
 	FloatingPopup,
 	PopupBody,
-	Sheet,
 	type PopupTarget,
 	type ProfileTab,
 } from "./Popup.tsx";
 import { History } from "./History.tsx";
 import { Reader } from "./Reader.tsx";
+import { Sheet } from "./Sheet.tsx";
 import { prefersReducedMotion, useNarrow, useSettings } from "./settings.ts";
 
 const COUNT = book.chapters.length;
@@ -101,6 +101,8 @@ export function App() {
 	const [focus, setFocus] = useState<string | null>(null);
 	const [popup, setPopup] = useState<OpenPopup | null>(null);
 	const [sheet, setSheet] = useState<null | "map" | "time">(null);
+	/** The sheet was opened by a view transition, which animates it itself. */
+	const [sheetMorph, setSheetMorph] = useState(false);
 	const [menu, setMenu] = useState<null | {
 		kind: "chapters" | "settings";
 		anchor: HTMLElement;
@@ -283,6 +285,28 @@ export function App() {
 			document
 				.querySelector(".map-card")
 				?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+	};
+
+	// Only the opening that set it is a morph; any later opening slides.
+	useEffect(() => {
+		if (!sheet) setSheetMorph(false);
+	}, [sheet]);
+
+	// The dock's little map grows into the sheet's map where the browser can morph
+	// one into the other; elsewhere the sheet just slides up.
+	const openFromDock = () => {
+		if (!document.startViewTransition || prefersReducedMotion()) {
+			setSheetMorph(false);
+			setSheet("map");
+			return;
+		}
+		document.startViewTransition(() => {
+			setSheetMorph(true);
+			setSheet("map");
+			// Preact renders in a microtask and the sheet opens in a layout effect,
+			// so the new state is on screen by the next task.
+			return new Promise<void>((done) => setTimeout(done, 0));
+		});
 	};
 
 	const goTo = (k: VerseKey) => {
@@ -512,12 +536,17 @@ export function App() {
 			)}
 
 			{narrow && !sheet && !onHistory && (
-				<Dock state={ctx} onOpen={() => setSheet("map")} />
+				<Dock state={ctx} onOpen={openFromDock} />
 			)}
 			{narrow && sheet && !onHistory && (
 				<Sheet
 					tall
-					onClose={() => setSheet(null)}
+					start="half"
+					instant={sheetMorph}
+					onClose={() => {
+						setSheetMorph(false);
+						setSheet(null);
+					}}
 					label="Map and timeline"
 				>
 					<div class="sheet-head">
@@ -536,6 +565,7 @@ export function App() {
 							type="button"
 							class="icon-btn"
 							aria-label="Close"
+							data-sheet-close
 							onClick={() => setSheet(null)}
 						>
 							<Icon name="x" />
