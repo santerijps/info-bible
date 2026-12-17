@@ -198,23 +198,35 @@ export function Dock({
 	onOpen: () => void;
 }) {
 	const d = describe(state);
-	// A swipe up on the dock opens the sheet, as a tap does.
+	// A swipe up on the dock (finger, mouse or pen) opens the sheet, as a tap does.
 	const swipe = useRef<number | null>(null);
+	const swiped = useRef(0);
 	return (
 		<button
 			type="button"
 			class="dock"
-			onClick={onOpen}
-			onTouchStart={(e) => {
-				swipe.current = e.touches[0]?.clientY ?? null;
+			onClick={() => {
+				// The click that ends a swipe has already opened the sheet.
+				if (performance.now() - swiped.current > 400) onOpen();
 			}}
-			onTouchMove={(e) => {
-				const y = e.touches[0]?.clientY;
-				if (swipe.current === null || y === undefined) return;
-				if (swipe.current - y > 24) {
-					swipe.current = null;
-					onOpen();
-				}
+			onPointerDown={(e) => {
+				if (e.button !== 0) return;
+				swipe.current = e.clientY;
+				// Keep the swipe even once the pointer leaves the dock.
+				e.currentTarget.setPointerCapture(e.pointerId);
+			}}
+			onPointerMove={(e) => {
+				if (swipe.current === null || swipe.current - e.clientY <= 24)
+					return;
+				swipe.current = null;
+				swiped.current = performance.now();
+				onOpen();
+			}}
+			onPointerUp={() => {
+				swipe.current = null;
+			}}
+			onPointerCancel={() => {
+				swipe.current = null;
 			}}
 			aria-haspopup="dialog"
 		>

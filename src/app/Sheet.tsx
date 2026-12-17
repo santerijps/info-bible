@@ -237,7 +237,12 @@ export function Sheet({
 				return;
 			}
 			const t = e.target as Element;
-			if (t === d || t.closest("[data-sheet-close]")) {
+			// A click reported on the dialog itself is on the backdrop only if it lands
+			// above the sheet: one on the sheet's padding, or the end of a drag across
+			// two of its parts, is reported there too.
+			const backdrop =
+				t === d && e.clientY < d.getBoundingClientRect().top;
+			if (backdrop || t.closest("[data-sheet-close]")) {
 				e.stopPropagation();
 				e.preventDefault();
 				close();

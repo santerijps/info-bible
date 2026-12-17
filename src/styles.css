@@ -831,6 +831,13 @@ dialog.sheet {
 	font-size: 15px;
 	line-height: 1.55;
 }
+/* On wide screens a sheet keeps a readable line length, centred. */
+@media (min-width: 1000px) {
+	dialog.sheet {
+		width: min(640px, calc(100% - 48px));
+		margin: 0 auto;
+	}
+}
 /* The backdrop darkens as the sheet rises; Sheet.tsx sets --sheet-dim. */
 dialog.sheet::backdrop {
 	background: var(--dim);
@@ -885,6 +892,14 @@ dialog.sheet.tall .grabber {
 }
 dialog.sheet.tall .grabber::after {
 	top: 10px;
+}
+/* Ring the handle itself, not the full-width strip around it. */
+.grabber:focus-visible {
+	outline: none;
+}
+.grabber:focus-visible::after {
+	outline: 2px solid var(--focus);
+	outline-offset: 3px;
 }
 .sheet-head,
 .sheet-tabs {

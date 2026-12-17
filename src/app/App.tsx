@@ -280,8 +280,14 @@ export function App() {
 		setZoomPick(zoomFor(placeId));
 		setMapView(null);
 		setPopup(null);
+		// The whole-story page has no map: go back to the reading, map open there.
+		if (onHistory)
+			location.hash = chapterHref(
+				chapterOf(reading.current),
+				verseOf(reading.current),
+			);
 		if (narrow) setSheet("map");
-		else
+		else if (!onHistory)
 			document
 				.querySelector(".map-card")
 				?.scrollIntoView({ block: "nearest", behavior: "smooth" });
