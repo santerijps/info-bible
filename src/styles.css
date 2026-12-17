@@ -905,6 +905,48 @@ dialog.sheet.tall .grabber::after {
 .sheet-tabs {
 	touch-action: none;
 }
+/* Half open: the content below fades out under a button that opens the rest.
+   Sheet.tsx places it at the bottom of the visible part. */
+.sheet-more {
+	position: absolute;
+	left: 0;
+	right: 0;
+	z-index: 2;
+	height: 60px;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	padding-bottom: 8px;
+	box-sizing: border-box;
+	background: linear-gradient(
+		color-mix(in srgb, var(--surface) 0%, transparent),
+		var(--surface) 55%
+	);
+	pointer-events: none;
+}
+.sheet-more[hidden] {
+	display: none;
+}
+.sheet-more button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 1px solid var(--hair-2);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 550;
+	box-shadow: var(--shadow);
+	cursor: pointer;
+	pointer-events: auto;
+}
+.sheet-more button:hover {
+	border-color: var(--accent);
+}
 
 /* Dock to sheet: the dock's map grows into the sheet's map (App.tsx). */
 ::view-transition-group(*) {

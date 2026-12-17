@@ -78,7 +78,7 @@ export function Timeline({ year }: { year: Scene["year"] }) {
 					<Marker year={year} a={X0} b={X1} />
 				</div>
 			</div>
-			<div class="track micro" aria-hidden="true">
+			<div class="track micro" aria-hidden="true" data-sheet-peek>
 				<div class="axis">
 					<Ticks list={LENS} a={M0} b={M1} />
 					{inLens && <Marker year={year} a={M0} b={M1} />}

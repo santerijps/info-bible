@@ -1,5 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { Icon } from "./icons.tsx";
 import { prefersReducedMotion } from "./settings.ts";
 
 /** Where an open sheet rests. A short sheet only has "full", its own height. */
@@ -11,8 +12,12 @@ const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 const SLOP = 6;
 /** A release faster than this, in px per ms, goes on to the next stop. */
 const FLICK = 0.4;
-/** The share of the window a half-open sheet shows. */
+/** The share of the window a half-open sheet shows when nothing in it asks for more. */
 const HALF = 0.6;
+/** A half-open sheet never shows less of the window than this. */
+const MIN_HALF = 0.45;
+/** Room under the part a half-open sheet must show, for the "Show more" strip. */
+const MORE_ROOM = 60;
 /** A click this soon after a drag ends is part of the drag, not a tap. */
 const CLICK_AFTER_DRAG_MS = 350;
 /** Presses here move what is under them, never the sheet. */
@@ -64,7 +69,8 @@ export function Sheet({
 	const [stop, setStop] = useState<SheetStop>(tall ? start : "full");
 	// The handlers below live as long as the dialog; they reach these through refs.
 	const stopRef = useRef(stop);
-	const api = useRef<{ toggle: () => void }>({ toggle: () => {} });
+	const moreRef = useRef<HTMLDivElement>(null);
+	const api = useRef({ toggle: () => {}, expand: () => {}, refit: () => {} });
 
 	useLayoutEffect(() => {
 		const d = ref.current;
@@ -75,11 +81,33 @@ export function Sheet({
 		let g: Gesture | null = null;
 
 		const height = () => d.offsetHeight;
+		// Half open, the sheet shows down to the end of its [data-sheet-peek] part (the
+		// whole map with its zoom buttons, say) whatever the window's height.
+		const peek = () => {
+			const el = d.querySelector("[data-sheet-peek]");
+			const least = Math.round(innerHeight * MIN_HALF);
+			if (!el) return Math.max(least, Math.round(innerHeight * HALF));
+			const end =
+				el.getBoundingClientRect().bottom -
+				d.getBoundingClientRect().top +
+				d.scrollTop;
+			return Math.max(least, Math.ceil(end) + MORE_ROOM);
+		};
 		const offsetOf = (s: SheetStop) =>
-			s === "half" && tall
-				? Math.max(0, height() - Math.round(innerHeight * HALF))
-				: 0;
+			s === "half" && tall ? Math.max(0, height() - peek()) : 0;
 		const closedOffset = () => height() + 24;
+		// A half stop that would show the whole sheet is the full stop.
+		const fit = (s: SheetStop): SheetStop =>
+			s === "half" && offsetOf("half") <= 0 ? "full" : s;
+		// At half height, the content below fades out under a "Show more" button.
+		const markMore = () => {
+			const m = moreRef.current;
+			if (!m) return;
+			const shown = height() - offsetOf("half");
+			m.hidden =
+				stopRef.current !== "half" || d.scrollHeight <= shown + 4;
+			m.style.top = `${shown - MORE_ROOM}px`;
+		};
 
 		const place = (y: number, animate: boolean) => {
 			off = y;
@@ -94,12 +122,14 @@ export function Sheet({
 				String(Math.min(1, shown * 1.4)),
 			);
 		};
-		const rest = (s: SheetStop) => {
+		const rest = (want: SheetStop) => {
+			const s = fit(want);
 			stopRef.current = s;
 			setStop(s);
 			d.dataset.stop = s;
 			if (s === "half") d.scrollTop = 0;
 			place(offsetOf(s), true);
+			markMore();
 		};
 		const close = () => {
 			if (closing) return;
@@ -112,10 +142,23 @@ export function Sheet({
 		};
 		api.current.toggle = () =>
 			rest(stopRef.current === "full" ? "half" : "full");
+		api.current.expand = () => rest("full");
+		// After the content changes (another tab, say), keep a half-open sheet
+		// showing what it must.
+		api.current.refit = () => {
+			if (g || closing || stopRef.current !== "half") return;
+			if (fit("half") === "full") return rest("full");
+			const to = offsetOf("half");
+			if (Math.abs(to - off) > 1) place(to, true);
+			markMore();
+		};
 
 		// Open: from just below the screen up to the first stop.
 		if (!d.open) d.showModal();
+		stopRef.current = fit(stopRef.current);
+		if (stopRef.current !== stop) setStop(stopRef.current);
 		d.dataset.stop = stopRef.current;
+		markMore();
 		if (instant) {
 			place(offsetOf(stopRef.current), false);
 		} else {
@@ -248,7 +291,10 @@ export function Sheet({
 				close();
 			}
 		};
-		const onResize = () => place(offsetOf(stopRef.current), false);
+		const onResize = () => {
+			place(offsetOf(stopRef.current), false);
+			markMore();
+		};
 
 		d.addEventListener("cancel", onCancel);
 		d.addEventListener("click", onClick, true);
@@ -271,6 +317,8 @@ export function Sheet({
 			if (d.open) d.close();
 		};
 	}, []);
+	// Every render may change the content, so the half stop may need to move.
+	useLayoutEffect(() => api.current.refit());
 
 	return (
 		<dialog
@@ -290,6 +338,13 @@ export function Sheet({
 				<div class="grabber" aria-hidden="true" />
 			)}
 			{children}
+			{tall && (
+				<div class="sheet-more" ref={moreRef} hidden>
+					<button type="button" onClick={() => api.current.expand()}>
+						Show more <Icon name="up" size={16} />
+					</button>
+				</div>
+			)}
 		</dialog>
 	);
 }

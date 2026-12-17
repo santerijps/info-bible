@@ -128,7 +128,11 @@ export function MapCard({
 					</div>
 				)}
 			</div>
-			{inSheet && <div class="map-foot">{zoomSeg}</div>}
+			{inSheet && (
+				<div class="map-foot" data-sheet-peek>
+					{zoomSeg}
+				</div>
+			)}
 			{scene.note && !focus && <p class="scene-note">{scene.note}</p>}
 			<div class="era">
 				<p class="era-name">
