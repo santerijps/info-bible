@@ -59,15 +59,7 @@ export function ChapterFooter({ n, count }: { n: number; count: number }) {
 				{n < count ? <Neighbour n={n + 1} dir="next" /> : <span />}
 			</nav>
 			<a class="fd-history" href={HISTORY_HREF}>
-				<Icon name="clock" />
-				<span>
-					<b>The whole story</b>
-					<span>
-						Israel and its kingdoms from Adam to AD 70, and when
-						each book was written
-					</span>
-				</span>
-				<Icon name="right" size={16} />
+				The whole timeline, from Adam to AD 70
 			</a>
 			<div class="fd-row">
 				<details class="fd-credits">

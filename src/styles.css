@@ -1656,39 +1656,24 @@ dialog.sheet[open] {
 
 /* ---------- The whole story (#/history) ---------- */
 .fd-history {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
-	gap: 12px;
-	margin-top: 18px;
-	padding: 12px 14px;
-	border: 1px solid var(--hair);
-	border-radius: 12px;
-	background: var(--surface);
-	color: var(--ink);
-	text-decoration: none;
+	min-height: 36px;
+	margin-top: 14px;
+	font-size: 13.5px;
+	font-weight: 550;
+	color: var(--muted);
+	text-decoration: underline;
+	text-decoration-color: var(--hair-2);
+	text-underline-offset: 3px;
+	transition: color 0.2s;
 }
 .fd-history:hover {
-	border-color: var(--accent);
-}
-.fd-history > svg {
-	flex: none;
 	color: var(--accent);
+	text-decoration-color: currentColor;
 }
-.fd-history > svg:last-child {
-	color: var(--muted);
-}
-.fd-history > span {
-	display: flex;
-	flex-direction: column;
-	flex: 1;
-	font-size: 13.5px;
-	line-height: 1.4;
-	color: var(--muted);
-}
-.fd-history b {
-	font-size: 15px;
-	font-weight: 600;
-	color: var(--ink);
+.fd-history + .fd-row {
+	margin-top: 4px;
 }
 .time-all {
 	display: inline-flex;
