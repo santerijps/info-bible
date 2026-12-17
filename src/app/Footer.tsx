@@ -1,5 +1,5 @@
 import { chapterOf } from "../lib/refs.ts";
-import { chapterHref } from "../lib/route.ts";
+import { chapterHref, HISTORY_HREF } from "../lib/route.ts";
 import { indexedScenes } from "../lib/scenes.ts";
 import { Icon, LogoMark } from "./icons.tsx";
 
@@ -58,6 +58,9 @@ export function ChapterFooter({ n, count }: { n: number; count: number }) {
 				</span>
 				{n < count ? <Neighbour n={n + 1} dir="next" /> : <span />}
 			</nav>
+			<a class="fd-history" href={HISTORY_HREF}>
+				The whole timeline, from Adam to AD 70
+			</a>
 			<div class="fd-row">
 				<details class="fd-credits">
 					<summary>

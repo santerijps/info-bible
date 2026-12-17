@@ -1,0 +1,146 @@
+import { describe, expect, test } from "bun:test";
+import { entityById } from "../src/data/entities/index.ts";
+import {
+	DIASPORA,
+	END,
+	HISTORY_BOOKS,
+	HISTORY_ERAS,
+	HISTORY_EVENTS,
+	JUDAH,
+	NORTH,
+	PEOPLE,
+	POWERS,
+	SAMARITANS,
+	START,
+} from "../src/data/history.ts";
+import { historyYear, layoutHistory, ROW, scaleY } from "../src/lib/history.ts";
+import { parseHash } from "../src/lib/route.ts";
+
+describe("history route", () => {
+	test("#/history opens the history page", () => {
+		expect(parseHash("#/history", 28)).toEqual({ kind: "history" });
+	});
+});
+
+describe("history data", () => {
+	test("events run in order, inside the timeline", () => {
+		for (let i = 1; i < HISTORY_EVENTS.length; i++)
+			expect(
+				HISTORY_EVENTS[i]!.year,
+				HISTORY_EVENTS[i]!.label,
+			).toBeGreaterThanOrEqual(HISTORY_EVENTS[i - 1]!.year);
+		expect(HISTORY_EVENTS[0]!.year).toBeGreaterThanOrEqual(START);
+		expect(HISTORY_EVENTS.at(-1)!.year).toBeLessThanOrEqual(END);
+	});
+
+	test("events link only to entries that exist", () => {
+		for (const e of HISTORY_EVENTS)
+			if (e.entityId)
+				expect(entityById.has(e.entityId), e.entityId).toBe(true);
+	});
+
+	test("books end after they start, and before the timeline ends", () => {
+		for (const b of HISTORY_BOOKS) {
+			expect(b.to, b.name).toBeGreaterThanOrEqual(b.from);
+			expect(b.from, b.name).toBeLessThanOrEqual(END);
+		}
+	});
+
+	test("the main line runs without gaps, and the branches leave it", () => {
+		const main = [...PEOPLE, ...JUDAH];
+		expect(main[0]!.from).toBe(START);
+		expect(main.at(-1)!.to).toBe(END);
+		for (let i = 1; i < main.length; i++)
+			expect(main[i]!.from, main[i]!.label).toBe(main[i - 1]!.to);
+		expect(NORTH.from).toBe(PEOPLE.at(-1)!.to);
+		expect(SAMARITANS.from).toBe(NORTH.to);
+		expect(JUDAH.some((s) => s.from === DIASPORA.from)).toBe(true);
+	});
+
+	test("eras cover the timeline end to end", () => {
+		expect(HISTORY_ERAS[0]!.from).toBe(START);
+		expect(HISTORY_ERAS.at(-1)!.to).toBe(END);
+		for (let i = 1; i < HISTORY_ERAS.length; i++)
+			expect(HISTORY_ERAS[i]!.from).toBe(HISTORY_ERAS[i - 1]!.to);
+	});
+
+	test("powers do not overlap one another", () => {
+		for (let i = 1; i < POWERS.length; i++)
+			expect(POWERS[i]!.from).toBeGreaterThanOrEqual(POWERS[i - 1]!.to);
+	});
+});
+
+describe("history layout", () => {
+	test("the scale runs down the page", () => {
+		const y = scaleY(0, 1);
+		expect(y(-1000)).toBeGreaterThan(y(-2000));
+		expect(y(70)).toBeGreaterThan(y(1));
+		// Later centuries get more room.
+		expect(y(-100) - y(-200)).toBeGreaterThan(y(-1900) - y(-2000));
+	});
+
+	for (const narrow of [false, true]) {
+		const L = layoutHistory(narrow, { year: 28, label: "Matthew 4" });
+		const name = narrow ? "narrow" : "wide";
+
+		test(`${name}: every event and book is placed once`, () => {
+			expect(L.events.map((e) => e.index).sort((a, b) => a - b)).toEqual(
+				HISTORY_EVENTS.map((_, i) => i),
+			);
+			expect(L.books.map((b) => b.index).sort((a, b) => a - b)).toEqual(
+				HISTORY_BOOKS.map((_, i) => i),
+			);
+		});
+
+		test(`${name}: labels never sit above their dot`, () => {
+			for (const e of L.events)
+				expect(e.labelY, e.event.label).toBeGreaterThanOrEqual(e.y);
+		});
+
+		test(`${name}: lines of text in a column never overlap`, () => {
+			const textCol = [
+				...L.labels.map((l) => l.labelY),
+				...L.events.map((e) => e.labelY),
+				...(L.here ? [L.here.labelY] : []),
+				...(narrow ? L.books.map((b) => b.labelY) : []),
+			].sort((a, b) => a - b);
+			for (let i = 1; i < textCol.length; i++)
+				expect(textCol[i]! - textCol[i - 1]!).toBeGreaterThanOrEqual(
+					ROW,
+				);
+			if (!narrow) {
+				const byCol = new Map<number, number[]>();
+				for (const b of L.books)
+					byCol.set(b.x, [...(byCol.get(b.x) ?? []), b.labelY]);
+				for (const ys of byCol.values()) {
+					ys.sort((a, b) => a - b);
+					for (let i = 1; i < ys.length; i++)
+						expect(ys[i]! - ys[i - 1]!).toBeGreaterThanOrEqual(22);
+				}
+			}
+		});
+
+		test(`${name}: everything fits inside the chart`, () => {
+			const ys = [
+				...L.events.map((e) => e.labelY),
+				...L.books.map((b) => b.labelY),
+				L.laterY,
+			];
+			expect(Math.max(...ys)).toBeLessThan(L.height);
+		});
+	}
+
+	test("the reader's place is marked only inside the timeline", () => {
+		expect(
+			layoutHistory(false, { year: 28, label: "x" }).here,
+		).toBeDefined();
+		expect(
+			layoutHistory(false, { year: 120, label: "x" }).here,
+		).toBeUndefined();
+	});
+
+	test("years read naturally", () => {
+		expect(historyYear(-586)).toBe("586 BC");
+		expect(historyYear(30)).toBe("AD 30");
+	});
+});

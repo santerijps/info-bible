@@ -1,6 +1,7 @@
 import { entityById } from "../data/entities/index.ts";
 import { eraById } from "../data/eras.ts";
 import { ZOOMS, ZOOM_LABEL, type ViewBox, type Zoom } from "../lib/mapview.ts";
+import { HISTORY_HREF } from "../lib/route.ts";
 import type { IndexedScene } from "../lib/scenes.ts";
 import { formatYear, formatYearRange } from "../lib/time.ts";
 import { whereIs } from "../lib/where.ts";
@@ -180,6 +181,9 @@ export function TimeCard({
 				</div>
 			</header>
 			<Timeline year={scene.year} />
+			<a class="time-all" href={HISTORY_HREF}>
+				See the whole timeline <Icon name="right" size={16} />
+			</a>
 		</section>
 	);
 }

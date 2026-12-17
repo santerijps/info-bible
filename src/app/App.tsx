@@ -29,6 +29,7 @@ import {
 	type PopupTarget,
 	type ProfileTab,
 } from "./Popup.tsx";
+import { History } from "./History.tsx";
 import { Reader } from "./Reader.tsx";
 import { prefersReducedMotion, useNarrow, useSettings } from "./settings.ts";
 
@@ -55,6 +56,9 @@ interface OpenPopup {
 	tab?: ProfileTab | null;
 }
 
+/** The start of a scene's year or span. */
+const yearOf = (y: number | [number, number]) => (Array.isArray(y) ? y[0] : y);
+
 function useRoute(): Route {
 	const [route, setRoute] = useState(() => parseHash(location.hash, COUNT));
 	useEffect(() => {
@@ -70,12 +74,18 @@ export function App() {
 	const narrow = useNarrow();
 	const [settings, setSettings] = useSettings();
 
-	// An entry link (#/e/id) opens the chapter of its first mention.
+	// An entry link (#/e/id) opens the chapter of its first mention. The
+	// history page keeps the chapter the reader came from, to go back to.
 	const pendingEntry = useRef<string | null>(null);
+	const lastChapter = useRef(1);
 	const chapterNo =
 		route.kind === "chapter"
 			? route.chapter
-			: chapterOf(mentions().get(route.id)?.[0] ?? key(1, 1));
+			: route.kind === "entry"
+				? chapterOf(mentions().get(route.id)?.[0] ?? key(1, 1))
+				: lastChapter.current;
+	lastChapter.current = chapterNo;
+	const onHistory = route.kind === "history";
 	if (route.kind === "entry") pendingEntry.current = route.id;
 	const chapter = book.chapters[chapterNo - 1]!;
 
@@ -83,6 +93,10 @@ export function App() {
 		key(chapterNo, route.kind === "chapter" ? (route.verse ?? 1) : 1),
 	);
 	const scene = sceneAt(verse);
+	// Where the reader was, kept while the history page is open: its jump to
+	// the top would otherwise move the tracked verse before tracking stops.
+	const reading = useRef(verse);
+	if (!onHistory) reading.current = verse;
 	const [zoomPick, setZoomPick] = useState<Zoom | null>(null);
 	const [focus, setFocus] = useState<string | null>(null);
 	const [popup, setPopup] = useState<OpenPopup | null>(null);
@@ -113,6 +127,11 @@ export function App() {
 	// ---- Chapter changes: scroll to the verse asked for, or to the top ----
 	useLayoutEffect(() => {
 		setPopup(null);
+		if (route.kind === "history") {
+			document.title = "The story of Israel · info·bible";
+			window.scrollTo({ top: 0 });
+			return;
+		}
 		document.title = `Matthew ${chapterNo} · info·bible`;
 		const v = route.kind === "chapter" ? route.verse : undefined;
 		if (v) {
@@ -134,7 +153,7 @@ export function App() {
 			window.scrollTo({ top: 0 });
 			setVerse(key(chapterNo, 1));
 		}
-	}, [chapterNo, route.kind === "chapter" ? route.verse : -1]);
+	}, [chapterNo, route.kind === "chapter" ? route.verse : route.kind]);
 
 	// ---- Chapter changes: bring the new text in with a short, quiet motion ----
 	// One chapter on slides in from the right, one back from the left; any other
@@ -177,6 +196,7 @@ export function App() {
 
 	// ---- Scroll tracking: which verse sits on the reading line ----
 	useEffect(() => {
+		if (onHistory) return;
 		let markers: { k: number; top: number }[] = [];
 		const measure = () => {
 			markers = [...document.querySelectorAll<HTMLElement>(".vn")].map(
@@ -225,7 +245,7 @@ export function App() {
 			window.removeEventListener("scroll", onScroll);
 			if (raf) cancelAnimationFrame(raf);
 		};
-	}, [chapterNo]);
+	}, [chapterNo, onHistory]);
 
 	// ---- Clicks on linked words and notes (one listener for the whole text) ----
 	const onTextClick = (e: MouseEvent) => {
@@ -428,39 +448,62 @@ export function App() {
 				</div>
 			</header>
 
-			<div class="layout">
-				<main
-					class="reader"
-					id="text"
-					ref={readerRef}
-					tabIndex={-1}
-					onClick={onTextClick}
-				>
-					<p class="eyebrow">The Gospel According to</p>
-					<h1>
-						Matthew <span class="chap">{chapterNo}</span>
-					</h1>
-					<Reader chapter={chapter} notes={book.notes} />
-					<ChapterFooter n={chapterNo} count={COUNT} />
-					{popup && popup.anchor && !narrow && readerRef.current && (
-						<FloatingPopup
-							anchor={popup.anchor}
-							container={readerRef.current}
-							onClose={closePopup}
-						>
-							{popupBody}
-						</FloatingPopup>
-					)}
-				</main>
-				{!narrow && (
-					<aside
-						class="context desktop"
-						aria-label="Map and timeline"
+			{onHistory ? (
+				<History
+					narrow={narrow}
+					here={{
+						year: yearOf(sceneAt(reading.current).year),
+						label: `Matthew ${chapterNo}`,
+					}}
+					back={{
+						href: chapterHref(chapterNo, verseOf(reading.current)),
+						label: `Back to Matthew ${chapterNo}`,
+					}}
+					onOpenEntity={(id) =>
+						setPopup({
+							target: { kind: "entity", id },
+							anchor: null,
+						})
+					}
+				/>
+			) : (
+				<div class="layout">
+					<main
+						class="reader"
+						id="text"
+						ref={readerRef}
+						tabIndex={-1}
+						onClick={onTextClick}
 					>
-						{cards(false)}
-					</aside>
-				)}
-			</div>
+						<p class="eyebrow">The Gospel According to</p>
+						<h1>
+							Matthew <span class="chap">{chapterNo}</span>
+						</h1>
+						<Reader chapter={chapter} notes={book.notes} />
+						<ChapterFooter n={chapterNo} count={COUNT} />
+						{popup &&
+							popup.anchor &&
+							!narrow &&
+							readerRef.current && (
+								<FloatingPopup
+									anchor={popup.anchor}
+									container={readerRef.current}
+									onClose={closePopup}
+								>
+									{popupBody}
+								</FloatingPopup>
+							)}
+					</main>
+					{!narrow && (
+						<aside
+							class="context desktop"
+							aria-label="Map and timeline"
+						>
+							{cards(false)}
+						</aside>
+					)}
+				</div>
+			)}
 
 			{popup && (narrow || !popup.anchor) && (
 				<Sheet onClose={closePopupAndRefocus} labelledBy="pop-title">
@@ -468,10 +511,10 @@ export function App() {
 				</Sheet>
 			)}
 
-			{narrow && !sheet && (
+			{narrow && !sheet && !onHistory && (
 				<Dock state={ctx} onOpen={() => setSheet("map")} />
 			)}
-			{narrow && sheet && (
+			{narrow && sheet && !onHistory && (
 				<Sheet
 					tall
 					onClose={() => setSheet(null)}
