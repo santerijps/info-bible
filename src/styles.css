@@ -561,7 +561,9 @@ h1 .chap {
 	inset: auto;
 	width: min(360px, calc(100vw - 32px));
 	max-height: min(70vh, 560px);
-	overflow: auto;
+	/* Scroll up and down only: the header's negative margin, which sets the
+	   close button flush with the edge, would otherwise add a sideways scroll. */
+	overflow: hidden auto;
 	color: var(--ink);
 	background: var(--surface);
 	border: 1px solid var(--hair);
