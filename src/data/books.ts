@@ -464,8 +464,7 @@ export const BOOK_INFO: Record<string, BookInfo> = {
 		summary:
 			"Tobit, a devout exile in Nineveh, is blinded; Sarah, a young kinswoman in Media, is troubled by a demon. God sends the archangel Raphael, in disguise, to guide Tobit’s son Tobias on a journey that heals them both and ends in the marriage of Tobias and Sarah.",
 		length: "14 chapters",
-		unnamed:
-			"Not named. The story is told partly in Tobit’s own voice.",
+		unnamed: "Not named. The story is told partly in Tobit’s own voice.",
 		authors: [],
 	},
 	Sirach: {
@@ -511,7 +510,8 @@ export const BOOK_INFO: Record<string, BookInfo> = {
 		summary:
 			"When the Seleucid king Antiochus IV outlaws the Law and sets up an idol in the temple, the priest Mattathias and his sons rise in revolt. Judas Maccabeus retakes Jerusalem and rededicates the temple, remembered at Hanukkah, and his brothers Jonathan and Simon win Judea’s independence.",
 		length: "16 chapters",
-		unnamed: "Not named. Written by a Judean, probably under John Hyrcanus.",
+		unnamed:
+			"Not named. Written by a Judean, probably under John Hyrcanus.",
 		authors: [],
 	},
 	"3 Maccabees": {
