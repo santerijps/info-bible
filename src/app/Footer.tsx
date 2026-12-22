@@ -1,6 +1,7 @@
-import { chapterOf } from "../lib/refs.ts";
+import { gospel, neighbour } from "../data/gospels.ts";
+import { chapterName, key } from "../lib/refs.ts";
 import { chapterHref, HISTORY_HREF } from "../lib/route.ts";
-import { indexedScenes } from "../lib/scenes.ts";
+import { indexedScenes, sceneAt } from "../lib/scenes.ts";
 import { Icon, LogoMark } from "./icons.tsx";
 
 const REPO = "https://github.com/santerijps/info-bible";
@@ -22,25 +23,51 @@ function GitHubMark() {
 }
 
 /** The title of the first passage in a chapter, e.g. "The Sermon on the Mount". */
-const firstTitle = (n: number) =>
-	indexedScenes.find((s) => chapterOf(s.from) === n)?.title ??
-	indexedScenes.findLast((s) => chapterOf(s.from) < n)?.title ??
-	"";
+const firstTitle = (book: number, n: number) => {
+	const first = key(book, n, 1);
+	return (
+		indexedScenes.find(
+			(s) => s.from >= first && s.from < key(book, n + 1, 0),
+		)?.title ?? sceneAt(first).title
+	);
+};
 
-function Neighbour({ n, dir }: { n: number; dir: "prev" | "next" }) {
-	const label = dir === "prev" ? "Previous" : "Next";
+/** Link to the chapter before or after `n`; into another book, it names the book instead of the passage. */
+function Neighbour({
+	book: from,
+	n: at,
+	dir,
+}: {
+	book: number;
+	n: number;
+	dir: "prev" | "next";
+}) {
+	const to = neighbour(from, at, dir === "prev" ? -1 : 1);
+	if (!to) return <span />;
+	const { book, chapter: n } = to;
+	const crosses = book !== from;
+	const label = `${dir === "prev" ? "Previous" : "Next"}${crosses ? " book" : ""}`;
 	const num = (
 		<span class="fd-num" aria-hidden="true">
 			{n}
 		</span>
 	);
 	return (
-		<a href={chapterHref(n)} class={dir} rel={dir}>
+		<a href={chapterHref(book, n)} class={dir} rel={dir}>
 			{dir === "prev" && num}
 			<span>
 				<span class="kicker">{label}</span>
-				<span class="sr-only">: Matthew {n}, </span>
-				<span class="fd-title">{firstTitle(n)}</span>
+				<span class="sr-only">
+					: {chapterName(book, n)}
+					{crosses ? "" : ", "}
+				</span>
+				{crosses ? (
+					<span class="fd-book" aria-hidden="true">
+						{gospel(book).name}
+					</span>
+				) : (
+					<span class="fd-title">{firstTitle(book, n)}</span>
+				)}
 			</span>
 			{dir === "next" && num}
 		</a>
@@ -48,15 +75,15 @@ function Neighbour({ n, dir }: { n: number; dir: "prev" | "next" }) {
 }
 
 /** End of a chapter: the neighbouring chapters, then sources and credits folded away. */
-export function ChapterFooter({ n, count }: { n: number; count: number }) {
+export function ChapterFooter({ book, n }: { book: number; n: number }) {
 	return (
 		<footer class="chapter-foot">
 			<nav class="fd-nav" aria-label="Other chapters">
-				{n > 1 ? <Neighbour n={n - 1} dir="prev" /> : <span />}
+				<Neighbour book={book} n={n} dir="prev" />
 				<span class="fd-here" aria-hidden="true">
 					{n}
 				</span>
-				{n < count ? <Neighbour n={n + 1} dir="next" /> : <span />}
+				<Neighbour book={book} n={n} dir="next" />
 			</nav>
 			<a class="fd-history" href={HISTORY_HREF}>
 				The whole timeline, from Adam to AD 70

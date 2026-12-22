@@ -440,6 +440,9 @@ h1 .chap {
 .fd-nav a:hover > span:not(.fd-num) {
 	color: var(--ink);
 }
+.fd-book {
+	font-size: 18px;
+}
 .fd-here {
 	display: grid;
 	place-items: center;
@@ -997,6 +1000,7 @@ dialog.sheet.tall .grabber::after {
 .menu {
 	position: fixed;
 	z-index: 40;
+	max-width: calc(100vw - 16px);
 	max-height: calc(100dvh - var(--top) - 16px);
 	overflow: auto;
 	margin: 0;
@@ -1008,17 +1012,20 @@ dialog.sheet.tall .grabber::after {
 	box-shadow: var(--shadow-pop);
 	padding: 14px;
 }
-.menu h2 {
-	margin: 0 0 10px;
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--muted);
-	letter-spacing: 0.04em;
+.books {
+	margin-bottom: 12px;
+}
+.books button {
+	min-height: 40px;
 }
 .chapters {
 	display: grid;
-	grid-template-columns: repeat(7, 40px);
+	grid-template-columns: repeat(7, minmax(0, 40px));
+	grid-auto-rows: 40px;
+	align-content: start;
 	gap: 6px;
+	/* Room for Matthew's four rows, so the menu keeps its size from book to book. */
+	min-height: 178px;
 }
 .chapters a {
 	display: grid;

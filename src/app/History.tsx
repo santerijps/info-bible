@@ -35,9 +35,10 @@ import {
 	MIN_WIDE,
 	type HistoryLayout,
 } from "../lib/history.ts";
-import { mentions } from "../lib/book.ts";
-import { chapterOf, formatRef, verseOf } from "../lib/refs.ts";
-import { chapterHref } from "../lib/route.ts";
+import { gospel } from "../data/gospels.ts";
+import { mentions, mentionsNear } from "../lib/book.ts";
+import { formatRef } from "../lib/refs.ts";
+import { verseHref } from "../lib/route.ts";
 import { Icon } from "./icons.tsx";
 import { TONES } from "./palette.ts";
 import { profileTags } from "./Popup.tsx";
@@ -571,16 +572,21 @@ function BookDetail({
 		],
 	];
 	const onKey = (ev: KeyboardEvent, i: number) => {
-		if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key)) return;
+		if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key))
+			return;
 		ev.preventDefault();
-		const to =
-			ev.key === "Home" ? 0 : ev.key === "End" ? 1 : (i + 1) % 2;
+		const to = ev.key === "Home" ? 0 : ev.key === "End" ? 1 : (i + 1) % 2;
 		setTab(tabs[to]![0]);
 		tabRefs.current[to]?.focus();
 	};
-	// Where Matthew mentions the writer, if he has an entry.
-	const refsOf = info.authors.find((a) => a.id && mentions().get(a.id)?.length);
-	const refs = refsOf ? mentions().get(refsOf.id!)! : [];
+	// Where the Gospels mention the writer, if he has an entry: the first that does.
+	const refsOf = info.authors.find(
+		(a) => a.id && mentions().get(a.id)?.length,
+	);
+	const { book, refs } = refsOf
+		? mentionsNear(refsOf.id!, 1)
+		: { book: 1, refs: [] };
+	const bookName = gospel(book).name;
 	return (
 		<section class="h-detail h-book-card" aria-labelledby="h-book-title">
 			<div>
@@ -591,7 +597,11 @@ function BookDetail({
 				<h2 class="h-detail-t" id="h-book-title">
 					{bk.name}
 				</h2>
-				<div class="h-tabs" role="tablist" aria-label={`About ${bk.name}`}>
+				<div
+					class="h-tabs"
+					role="tablist"
+					aria-label={`About ${bk.name}`}
+				>
 					{tabs.map(([t, label], i) => (
 						<button
 							key={t}
@@ -611,7 +621,11 @@ function BookDetail({
 						</button>
 					))}
 				</div>
-				<div id="h-tabpanel" role="tabpanel" aria-labelledby={`h-tab-${tab}`}>
+				<div
+					id="h-tabpanel"
+					role="tabpanel"
+					aria-labelledby={`h-tab-${tab}`}
+				>
 					{tab === "book" ? (
 						<>
 							<p class="h-book-sum">{info.summary}</p>
@@ -634,11 +648,19 @@ function BookDetail({
 						</>
 					) : (
 						<>
-							{info.unnamed && <p class="h-book-quiet">{info.unnamed}</p>}
+							{info.unnamed && (
+								<p class="h-book-quiet">{info.unnamed}</p>
+							)}
 							{info.authors.map((a) => (
-								<Author key={a.name} a={a} onOpenEntity={onOpenEntity} />
+								<Author
+									key={a.name}
+									a={a}
+									onOpenEntity={onOpenEntity}
+								/>
 							))}
-							{info.also && <p class="h-book-quiet">{info.also}</p>}
+							{info.also && (
+								<p class="h-book-quiet">{info.also}</p>
+							)}
 							{bk.note && <p class="h-book-quiet">{bk.note}</p>}
 						</>
 					)}
@@ -646,11 +668,11 @@ function BookDetail({
 				{refs.length > 0 && (
 					<nav
 						class="pop-refs h-book-refs"
-						aria-label={`Where Matthew mentions ${refsOf!.name}`}
+						aria-label={`Where ${bookName} mentions ${refsOf!.name}`}
 					>
-						<span class="lbl">In Matthew</span>
+						<span class="lbl">In {bookName}</span>
 						{refs.slice(0, 8).map((k) => (
-							<a key={k} href={chapterHref(chapterOf(k), verseOf(k))}>
+							<a key={k} href={verseHref(k)}>
 								{formatRef(k)}
 							</a>
 						))}

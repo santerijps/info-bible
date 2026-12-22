@@ -59,7 +59,7 @@ const line = (ring: [number, number][]) =>
 		)
 		.join("L");
 
-/** Places that Matthew mentions and that have coordinates: drawn as small dots. */
+/** Places that the Gospels mention and that have coordinates: drawn as small dots. */
 const WATER = new Set(["sea-galilee", "dead-sea", "jordan"]); // these get water labels instead
 const MENTIONED = [...mentions().keys()].filter((id) => {
 	const e = entityById.get(id);
@@ -77,6 +77,12 @@ const JERUSALEM_SITES = new Set([
 	"bethphage",
 	"bethany",
 	"gehenna",
+	"bethesda",
+	"siloam",
+	"kidron",
+	"solomons-porch",
+	"gabbatha",
+	"herod-lodging",
 ]);
 /** Places worth showing even when the map is zoomed far out. */
 const MAJOR = new Set([

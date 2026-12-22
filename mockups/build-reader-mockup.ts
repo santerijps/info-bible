@@ -7,11 +7,10 @@ import geo from "../src/data/geo.json";
 import { entityById } from "../src/data/entities/index.ts";
 import { eraById, regionShapes, jerusalem } from "../src/data/eras.ts";
 import { anchors } from "../src/data/timeline.ts";
-import { book } from "../src/lib/book.ts";
+import { bookText, mentionsNear } from "../src/lib/book.ts";
 import { linkVerseText } from "../src/lib/linker.ts";
 import { project, UNITS_PER_KM } from "../src/lib/projection.ts";
-import { mentions } from "../src/lib/book.ts";
-import { formatRef } from "../src/lib/refs.ts";
+import { formatRef, key } from "../src/lib/refs.ts";
 
 void jerusalem;
 
@@ -23,7 +22,7 @@ const esc = (s: string) =>
 		.replace(/"/g, "&quot;");
 
 // ---------- Text: Matthew 4:12-25 ----------
-const ch = book.chapters[3]!;
+const ch = bookText(1).chapters[3]!;
 let verse = 0;
 const shownQuiet = new Set<string>();
 const quiet = new Set([
@@ -48,7 +47,7 @@ for (const b of ch.blocks) {
 			para += `<button class="note" aria-label="Footnote">*</button>`;
 			continue;
 		}
-		for (const seg of linkVerseText(it.text, 4, verse)) {
+		for (const seg of linkVerseText(it.text, key(1, 4, verse))) {
 			if (!("id" in seg)) {
 				para += esc(seg.text);
 				continue;
@@ -240,7 +239,7 @@ const rel = [
 
 // ---------- Popup ----------
 const capE = entityById.get("capernaum")!;
-const capRefs = (mentions().get("capernaum") ?? []).map(formatRef);
+const capRefs = mentionsNear("capernaum", 1).refs.map(formatRef);
 const popup = `<div class="pop" role="dialog" aria-labelledby="pop-t">
   <div class="pop-arrow"></div>
   <div class="pop-head"><span class="chip">Place</span><button class="icon-btn" aria-label="Close">${icon("x")}</button></div>

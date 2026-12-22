@@ -1,5 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { gospel, GOSPELS } from "../data/gospels.ts";
 import { chapterHref } from "../lib/route.ts";
 import type { Settings } from "./settings.ts";
 
@@ -31,15 +32,20 @@ export function Menu({
 			left: Math.max(8, Math.min(want, window.innerWidth - w - 8)),
 		});
 	}, [anchor, align]);
+	// Only once it is placed: a hidden element cannot take focus.
+	const placed = pos !== null;
+	useEffect(() => {
+		if (!placed) return;
+		const find = (sel: string) =>
+			ref.current?.querySelector<HTMLElement>(sel);
+		(find("[aria-current='page']") ?? find("button, a"))?.focus();
+	}, [anchor, placed]);
 	// Read onClose through a ref: callers pass a new one on every render, and re-running
 	// the effect would pull focus back to the first item each time.
 	const closeRef = useRef(onClose);
 	closeRef.current = onClose;
 	useEffect(() => {
 		const onClose = () => closeRef.current();
-		ref.current
-			?.querySelector<HTMLElement>("[aria-current='page'], button, a")
-			?.focus();
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
 				onClose();
@@ -74,32 +80,49 @@ export function Menu({
 	);
 }
 
+/** Tabs for the books, over the chapter numbers of the chosen one. */
 export function ChapterMenu({
-	count,
+	book,
 	current,
 	onPick,
 }: {
-	count: number;
+	/** The book's number, as in GOSPELS. */
+	book: number;
 	current: number;
 	onPick: () => void;
 }) {
+	const [shown, setShown] = useState(book);
+	const { name, chapters } = gospel(shown);
 	return (
-		<nav aria-label="Chapters of Matthew">
-			<h2>Matthew</h2>
-			<div class="chapters">
-				{Array.from({ length: count }, (_, i) => i + 1).map((n) => (
+		<>
+			<div class="seg wide books" role="group" aria-label="Book">
+				{GOSPELS.map((g) => (
+					<button
+						type="button"
+						key={g.no}
+						aria-pressed={g.no === shown}
+						onClick={() => setShown(g.no)}
+					>
+						{g.name}
+					</button>
+				))}
+			</div>
+			<nav class="chapters" aria-label={`Chapters of ${name}`}>
+				{Array.from({ length: chapters }, (_, i) => i + 1).map((n) => (
 					<a
 						key={n}
-						href={chapterHref(n)}
-						aria-current={n === current ? "page" : undefined}
+						href={chapterHref(shown, n)}
+						aria-current={
+							shown === book && n === current ? "page" : undefined
+						}
 						onClick={onPick}
 						aria-label={`Chapter ${n}`}
 					>
 						{n}
 					</a>
 				))}
-			</div>
-		</nav>
+			</nav>
+		</>
 	);
 }
 

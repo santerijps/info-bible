@@ -1,36 +1,38 @@
 /**
- * Lists capitalised words in a book that no entity covers, with counts.
+ * Lists capitalised words that no entity covers, book by book, with counts.
  * Usage: bun scripts/nouns.ts [--all]
  */
-import book from "../src/data/text/matthew.json";
-import type { Book } from "./usfm.ts";
+import { GOSPELS } from "../src/data/gospels.ts";
+import { bookText } from "../src/lib/book.ts";
 import { linkVerseText } from "../src/lib/linker.ts";
+import { formatRef, key } from "../src/lib/refs.ts";
 
 const all = process.argv.includes("--all");
-const counts = new Map<string, number>();
-const b = book as Book;
-for (const ch of b.chapters) {
-	let verse = 0;
-	for (const bl of ch.blocks) {
-		for (const it of bl.items) {
-			if (it.kind === "verse") verse = it.n;
-			if (it.kind !== "text") continue;
-			const segs = all
-				? [{ text: it.text }]
-				: linkVerseText(it.text, ch.n, verse).filter(
-						(s) => !("id" in s),
-					);
-			for (const s of segs) {
-				// Skip words that start a sentence or a quotation.
-				for (const mm of s.text.matchAll(
-					/(?<![.!?:;“‘"]\s|^)\b([A-Z][a-z’']+)/g,
-				)) {
-					const w = mm[1]!;
-					counts.set(w, (counts.get(w) ?? 0) + 1);
+for (const { no, name } of GOSPELS) {
+	const found = new Map<string, string[]>();
+	for (const ch of bookText(no).chapters) {
+		let k = key(no, ch.n, 0);
+		for (const bl of ch.blocks) {
+			for (const it of bl.items) {
+				if (it.kind === "verse") k = key(no, ch.n, it.n);
+				if (it.kind !== "text") continue;
+				const segs = all
+					? [{ text: it.text }]
+					: linkVerseText(it.text, k).filter((s) => !("id" in s));
+				for (const s of segs) {
+					// Skip words that start a sentence or a quotation.
+					for (const mm of s.text.matchAll(
+						/(?<![.!?:;“‘"]\s|^)\b([A-Z][a-z’']+)/g,
+					)) {
+						const w = mm[1]!;
+						found.set(w, [...(found.get(w) ?? []), formatRef(k)]);
+					}
 				}
 			}
 		}
 	}
+	const sorted = [...found].sort((a, z) => z[1].length - a[1].length);
+	console.log(`\n${name}`);
+	for (const [w, refs] of sorted)
+		console.log(`${w} ${refs.length}  ${refs.slice(0, 6).join(" ")}`);
 }
-const sorted = [...counts].sort((a, z) => z[1] - a[1]);
-console.log(sorted.map(([w, n]) => `${w} ${n}`).join("\n"));

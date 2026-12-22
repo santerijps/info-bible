@@ -2,7 +2,7 @@
  * Where and when each passage of Matthew takes place. Together the ranges
  * cover every verse, in order (tests check this). Years are approximate.
  */
-import type { Scene } from "./types.ts";
+import type { Scene } from "../types.ts";
 
 const BIRTH = -5;
 const MINISTRY = 28;

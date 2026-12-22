@@ -12,6 +12,24 @@ const sources = [
 		out: "src/data/text/matthew.json",
 		title: "The Gospel According to Matthew",
 	},
+	{
+		id: "MRK",
+		file: "data/source/71-MRKengwebp.usfm",
+		out: "src/data/text/mark.json",
+		title: "The Gospel According to Mark",
+	},
+	{
+		id: "LUK",
+		file: "data/source/72-LUKengwebp.usfm",
+		out: "src/data/text/luke.json",
+		title: "The Gospel According to Luke",
+	},
+	{
+		id: "JHN",
+		file: "data/source/73-JHNengwebp.usfm",
+		out: "src/data/text/john.json",
+		title: "The Gospel According to John",
+	},
 ];
 
 for (const s of sources) {

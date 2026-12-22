@@ -1,9 +1,10 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { entityById } from "../data/entities/index.ts";
-import { book, mentions, type Note } from "../lib/book.ts";
-import { chapterOf, formatRef, verseOf, type VerseKey } from "../lib/refs.ts";
-import { chapterHref, entryHref } from "../lib/route.ts";
+import { gospel } from "../data/gospels.ts";
+import { bookText, mentionsNear, type Note } from "../lib/book.ts";
+import { bookOf, formatRef, type VerseKey } from "../lib/refs.ts";
+import { entryHref, verseHref } from "../lib/route.ts";
 import type { Entity, Kin, LifeEvent, Profile } from "../data/types.ts";
 import { Icon } from "./icons.tsx";
 import { KIND_LABEL } from "./palette.ts";
@@ -52,7 +53,8 @@ function EntityBody({
 				?.focus({ preventScroll: true });
 	}, []);
 	if (!e) return null;
-	const refs = mentions().get(id) ?? [];
+	const { book, refs } = mentionsNear(id, bookOf(current));
+	const bookName = gospel(book).name;
 	const shown = all ? refs : refs.slice(0, MAX_REFS);
 	const mapId = e.at ? e.id : e.placeId;
 	const profile = e.profile;
@@ -81,13 +83,13 @@ function EntityBody({
 			{refs.length > 0 && (
 				<nav
 					class="pop-refs"
-					aria-label={`Where Matthew mentions ${e.name}`}
+					aria-label={`Where ${bookName} mentions ${e.name}`}
 				>
-					<span class="lbl">In Matthew</span>
+					<span class="lbl">In {bookName}</span>
 					{shown.map((k) => (
 						<a
 							key={k}
-							href={chapterHref(chapterOf(k), verseOf(k))}
+							href={verseHref(k)}
 							aria-current={k === current ? "true" : undefined}
 							onClick={(ev) => {
 								ev.preventDefault();
@@ -465,8 +467,16 @@ function KinList({
 	);
 }
 
-function NoteBody({ id, onClose }: { id: string; onClose: () => void }) {
-	const n: Note | undefined = book.notes[id];
+function NoteBody({
+	book,
+	id,
+	onClose,
+}: {
+	book: number;
+	id: string;
+	onClose: () => void;
+}) {
+	const n: Note | undefined = bookText(book).notes[id];
 	if (!n) return null;
 	return (
 		<>
@@ -475,7 +485,7 @@ function NoteBody({ id, onClose }: { id: string; onClose: () => void }) {
 				onClose={onClose}
 			/>
 			<h2 id="pop-title" tabIndex={-1}>
-				Matthew {n.ref}
+				{gospel(book).name} {n.ref}
 			</h2>
 			<p>{n.kind === "x" ? `Compare ${n.text}` : n.text}</p>
 		</>
@@ -519,7 +529,11 @@ export function PopupBody(p: BodyProps) {
 	return p.target.kind === "entity" ? (
 		<EntityBody {...p} key={p.target.id} id={p.target.id} />
 	) : (
-		<NoteBody id={p.target.id} onClose={p.onClose} />
+		<NoteBody
+			book={bookOf(p.current)}
+			id={p.target.id}
+			onClose={p.onClose}
+		/>
 	);
 }
 

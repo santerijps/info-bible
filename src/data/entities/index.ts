@@ -32,4 +32,7 @@ export const QUIET = new Set([
 	"pharisees",
 	"scribes",
 	"chief-priests",
+	"jews",
+	"eternal-life",
+	"counselor",
 ]);

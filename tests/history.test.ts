@@ -30,7 +30,7 @@ const EPS = 1e-6;
 
 describe("history route", () => {
 	test("#/history opens the history page", () => {
-		expect(parseHash("#/history", 28)).toEqual({ kind: "history" });
+		expect(parseHash("#/history")).toEqual({ kind: "history" });
 	});
 });
 
@@ -81,10 +81,9 @@ describe("history data", () => {
 			const info = BOOK_INFO[b.name];
 			expect(info, b.name).toBeDefined();
 			expect(info!.summary.length, b.name).toBeGreaterThan(0);
-			expect(
-				info!.authors.length > 0 || !!info!.unnamed,
-				b.name,
-			).toBe(true);
+			expect(info!.authors.length > 0 || !!info!.unnamed, b.name).toBe(
+				true,
+			);
 			for (const a of info!.authors)
 				if (a.id) expect(entityById.has(a.id), a.id).toBe(true);
 		}

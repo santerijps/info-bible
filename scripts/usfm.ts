@@ -131,11 +131,21 @@ export function parseUsfm(source: string, bookId: string): Book {
 				pos = markerRe.lastIndex = pos + num[0].length;
 				break;
 			}
+			// A stanza break; the marker after it opens the next block.
+			case "b":
+				block = null;
+				break;
 			case "p":
+			// Paragraphs without an indent, or carried on from the chapter before.
+			case "m":
+			case "nb":
 			case "q1":
 			case "q2": {
 				if (!chapter) throw new Error(`\\${name} before first chapter`);
-				block = { type: name, items: [] };
+				block = {
+					type: name === "q1" || name === "q2" ? name : "p",
+					items: [],
+				};
 				chapter.blocks.push(block);
 				// Drop the whitespace that follows a paragraph marker.
 				const ws = /^\s*/.exec(src.slice(pos));

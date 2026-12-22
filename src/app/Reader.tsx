@@ -8,6 +8,8 @@ import { entryHref } from "../lib/route.ts";
 import { indexedScenes, type IndexedScene } from "../lib/scenes.ts";
 
 interface Props {
+	/** The book's number, as in GOSPELS. */
+	book: number;
 	chapter: Chapter;
 	notes: Record<string, { kind: "f" | "x" }>;
 }
@@ -17,7 +19,7 @@ type Piece =
 	| { kind: "block"; type: Block["type"]; items: Inline[] };
 
 /** Splits blocks where a scene starts mid-paragraph, and puts scene headings in. */
-function piecesOf(chapter: Chapter): Piece[] {
+function piecesOf(book: number, chapter: Chapter): Piece[] {
 	const out: Piece[] = [];
 	const starts = new Map(indexedScenes.map((s) => [s.from, s]));
 	for (const b of chapter.blocks) {
@@ -25,7 +27,7 @@ function piecesOf(chapter: Chapter): Piece[] {
 		for (const it of b.items) {
 			const scene =
 				it.kind === "verse"
-					? starts.get(key(chapter.n, it.n))
+					? starts.get(key(book, chapter.n, it.n))
 					: undefined;
 			if (scene) {
 				if (cur.length)
@@ -43,11 +45,11 @@ function piecesOf(chapter: Chapter): Piece[] {
 const fmtRange = (s: IndexedScene) => s.range.replace("-", "–");
 
 /** The text of one chapter. Rendered once per chapter: clicks are handled by the App. */
-export const Reader = memo(function Reader({ chapter, notes }: Props) {
+export const Reader = memo(function Reader({ book, chapter, notes }: Props) {
 	const seen = new Set<string>();
 	let verse = 0;
 	let noteNo = 0;
-	const pieces = piecesOf(chapter);
+	const pieces = piecesOf(book, chapter);
 
 	const renderItems = (items: Inline[]) => {
 		const nodes: ComponentChildren[] = [];
@@ -58,7 +60,7 @@ export const Reader = memo(function Reader({ chapter, notes }: Props) {
 					<sup
 						class="vn"
 						id={`v${chapter.n}-${it.n}`}
-						data-k={key(chapter.n, it.n)}
+						data-k={key(book, chapter.n, it.n)}
 						key={`v${i}`}
 					>
 						{it.n}
@@ -87,7 +89,7 @@ export const Reader = memo(function Reader({ chapter, notes }: Props) {
 				);
 				return;
 			}
-			const segs = linkVerseText(it.text, chapter.n, verse);
+			const segs = linkVerseText(it.text, key(book, chapter.n, verse));
 			segs.forEach((seg, j) => {
 				if (!("id" in seg) || (QUIET.has(seg.id) && seen.has(seg.id))) {
 					nodes.push(seg.text);

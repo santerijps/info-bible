@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { entityById } from "../src/data/entities/index.ts";
 import { eraById, regionShapes } from "../src/data/eras.ts";
-import { book } from "../src/lib/book.ts";
+import { GOSPELS, neighbour } from "../src/data/gospels.ts";
+import { bookText } from "../src/lib/book.ts";
 import {
 	fitView,
 	lerpView,
@@ -14,30 +15,86 @@ import {
 	ZOOMS,
 	zoomAt,
 } from "../src/lib/mapview.ts";
-import { formatRef, key, parseRanges } from "../src/lib/refs.ts";
-import { chapterHref, parseHash } from "../src/lib/route.ts";
+import {
+	bookOf,
+	chapterOf,
+	formatRef,
+	key,
+	parseRanges,
+	verseOf,
+} from "../src/lib/refs.ts";
+import { chapterHref, parseHash, verseHref } from "../src/lib/route.ts";
 import { indexedScenes, sceneAt } from "../src/lib/scenes.ts";
 import { formatYearRange, relations, roughYears } from "../src/lib/time.ts";
 
 describe("refs", () => {
 	test("parses ranges", () => {
-		expect(parseRanges("2:1-12")).toEqual([{ from: 2001, to: 2012 }]);
-		expect(parseRanges("26:57-27:2")).toEqual([{ from: 26057, to: 27002 }]);
-		expect(parseRanges("13:55, 5")).toEqual([
-			{ from: 13055, to: 13055 },
-			{ from: 5001, to: 5999 },
+		expect(parseRanges("2:1-12", 1)).toEqual([
+			{ from: 1002001, to: 1002012 },
 		]);
-		expect(formatRef(key(4, 13))).toBe("4:13");
+		expect(parseRanges("Mark 6:57-7:2")).toEqual([
+			{ from: 2006057, to: 2007002 },
+		]);
+		expect(parseRanges("Matthew 13:55, 5; John 1-21")).toEqual([
+			{ from: 1013055, to: 1013055 },
+			{ from: 1005001, to: 1005999 },
+			{ from: 4001001, to: 4021999 },
+		]);
+	});
+
+	test("needs to know the book", () => {
+		expect(() => parseRanges("2:1-12")).toThrow();
+		expect(() => parseRanges("Marc 2:1")).toThrow();
+	});
+
+	test("keys hold book, chapter and verse", () => {
+		const k = key(3, 24, 53);
+		expect([bookOf(k), chapterOf(k), verseOf(k)]).toEqual([3, 24, 53]);
+		expect(formatRef(key(2, 4, 13))).toBe("4:13");
+	});
+});
+
+describe("gospels", () => {
+	test("each has its text, with the chapters it says", () => {
+		for (const g of GOSPELS) {
+			const b = bookText(g.no);
+			expect([b.id, b.name]).toEqual([g.id, g.name]);
+			expect(b.chapters.map((c) => c.n)).toEqual(
+				Array.from({ length: g.chapters }, (_, i) => i + 1),
+			);
+		}
+	});
+
+	test("neighbouring chapters run on from book to book", () => {
+		expect(neighbour(1, 4, 1)).toEqual({ book: 1, chapter: 5 });
+		expect(neighbour(1, 28, 1)).toEqual({ book: 2, chapter: 1 });
+		expect(neighbour(4, 1, -1)).toEqual({ book: 3, chapter: 24 });
+		expect(neighbour(1, 1, -1)).toBeUndefined();
+		expect(neighbour(4, 21, 1)).toBeUndefined();
+	});
+
+	test("no verse is missing or out of order", () => {
+		for (const g of GOSPELS)
+			for (const ch of bookText(g.no).chapters) {
+				const vs = ch.blocks.flatMap((b) =>
+					b.items.flatMap((i) => (i.kind === "verse" ? [i.n] : [])),
+				);
+				expect(vs, `${g.name} ${ch.n}`).toEqual(
+					vs.map((_, i) => i + 1),
+				);
+			}
 	});
 });
 
 describe("scenes", () => {
-	test("cover every verse of Matthew, in order, without gaps", () => {
+	test("cover every verse of every book, in order, without gaps", () => {
 		const verses: number[] = [];
-		for (const ch of book.chapters)
-			for (const b of ch.blocks)
-				for (const it of b.items)
-					if (it.kind === "verse") verses.push(key(ch.n, it.n));
+		for (const { no } of GOSPELS)
+			for (const ch of bookText(no).chapters)
+				for (const b of ch.blocks)
+					for (const it of b.items)
+						if (it.kind === "verse")
+							verses.push(key(no, ch.n, it.n));
 		let s = 0;
 		for (const v of verses) {
 			while (indexedScenes[s] && v > indexedScenes[s]!.to) s++;
@@ -69,8 +126,10 @@ describe("scenes", () => {
 	});
 
 	test("sceneAt finds the scene for a verse", () => {
-		expect(sceneAt(key(4, 13)).title).toBe("Jesus moves to Capernaum");
-		expect(sceneAt(key(27, 35)).place).toBe("golgotha");
+		expect(sceneAt(key(1, 4, 13)).title).toBe("Jesus moves to Capernaum");
+		expect(sceneAt(key(1, 27, 35)).place).toBe("golgotha");
+		expect(sceneAt(key(2, 1, 1)).title).toBe("John the Baptizer");
+		expect(sceneAt(key(4, 2, 1)).place).toBe("cana");
 	});
 });
 
@@ -93,25 +152,39 @@ describe("eras", () => {
 
 describe("route", () => {
 	test("parses and builds hashes", () => {
-		expect(parseHash("#/matthew/4", 28)).toEqual({
+		expect(parseHash("#/matthew/4")).toEqual({
 			kind: "chapter",
+			book: 1,
 			chapter: 4,
 		});
-		expect(parseHash("#/matthew/4/13", 28)).toEqual({
+		expect(parseHash("#/mark/4/13")).toEqual({
 			kind: "chapter",
+			book: 2,
 			chapter: 4,
 			verse: 13,
 		});
-		expect(parseHash("#/matthew/99", 28)).toEqual({
+		expect(parseHash("#/john/99")).toEqual({
 			kind: "chapter",
-			chapter: 28,
+			book: 4,
+			chapter: 21,
 		});
-		expect(parseHash("", 28)).toEqual({ kind: "chapter", chapter: 1 });
-		expect(parseHash("#/e/capernaum", 28)).toEqual({
+		expect(parseHash("#/luke")).toEqual({
+			kind: "chapter",
+			book: 3,
+			chapter: 1,
+		});
+		for (const h of ["", "#/romans/3", "#/matthew/x"])
+			expect(parseHash(h), h).toEqual({
+				kind: "chapter",
+				book: 1,
+				chapter: 1,
+			});
+		expect(parseHash("#/e/capernaum")).toEqual({
 			kind: "entry",
 			id: "capernaum",
 		});
-		expect(chapterHref(5, 3)).toBe("#/matthew/5/3");
+		expect(chapterHref(1, 5)).toBe("#/matthew/5");
+		expect(verseHref(key(3, 5, 3))).toBe("#/luke/5/3");
 	});
 });
 

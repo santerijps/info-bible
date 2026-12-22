@@ -24,7 +24,7 @@ export const groups: Entity[] = [
 		kind: "group",
 		summary:
 			"Experts in the Law of Moses who copied, taught and applied it, often linked with the Pharisees. Also called lawyers or teachers of the law.",
-		aliases: ["scribes", "scribe"],
+		aliases: ["scribes", "scribe", "lawyers", "lawyer"],
 	},
 	{
 		id: "chief-priests",
@@ -95,6 +95,7 @@ export const groups: Entity[] = [
 		kind: "group",
 		summary:
 			"People of Samaria who kept the Law of Moses but worshipped on Mount Gerizim, not in Jerusalem. Jews and Samaritans were long-standing rivals.",
+		aliases: ["Samaritans", "Samaritan"],
 	},
 	{
 		id: "canaanite",
@@ -109,8 +110,8 @@ export const groups: Entity[] = [
 		name: "Jews",
 		kind: "group",
 		summary:
-			"The people of Judah and, more widely, all who worshipped the God of Israel and kept the Law. In Matthew mostly in the title ‘King of the Jews’.",
-		aliases: ["Jews", "JEWS"],
+			"The people of Judah and, more widely, all who worshipped the God of Israel and kept the Law. In John the word often means the leaders in Jerusalem who opposed Jesus, himself a Jew, as were his disciples and the evangelist.",
+		aliases: ["Jews", "JEWS", "Jew", "Jews’"],
 	},
 	{
 		id: "wise-men",
@@ -133,7 +134,7 @@ export const groups: Entity[] = [
 		name: "Disciples",
 		kind: "group",
 		summary:
-			"Followers who learn from a teacher and live as he does. In Matthew, usually the Twelve.",
+			"Followers who learn from a teacher and live as he does. In the Gospels, often the Twelve.",
 		aliases: ["disciples"],
 	},
 	{
@@ -141,7 +142,7 @@ export const groups: Entity[] = [
 		name: "Centurion",
 		kind: "group",
 		summary:
-			"A Roman officer commanding about 80 to 100 soldiers. Two centurions in Matthew show faith: one at Capernaum, one at the cross.",
+			"A Roman officer commanding about 80 to 100 soldiers. Two in the Gospels show faith: one at Capernaum, one at the cross, whom tradition calls Longinus.",
 		aliases: ["centurion"],
 	},
 	{
@@ -157,7 +158,7 @@ export const groups: Entity[] = [
 		name: "Governor",
 		kind: "term",
 		summary:
-			"The Roman prefect of Judea, who kept order, collected tribute and alone could order an execution. In Matthew, Pontius Pilate.",
+			"The Roman prefect of Judea, who kept order, collected tribute and alone could order an execution. In Jesus’ ministry, Pontius Pilate.",
 		aliases: ["governor"],
 	},
 	{
@@ -184,6 +185,46 @@ export const groups: Entity[] = [
 			"Castrated men, often royal officials. Jesus uses the word for those who stay unmarried ‘for the sake of the Kingdom of Heaven’.",
 		aliases: ["eunuchs"],
 	},
+	{
+		id: "levites",
+		name: "Levites",
+		kind: "group",
+		summary:
+			"Men of the tribe of Levi who served in the temple as singers, gatekeepers and assistants to the priests.",
+		aliases: ["Levites", "Levite"],
+	},
+	{
+		id: "synagogue-ruler",
+		name: "Ruler of the synagogue",
+		kind: "group",
+		summary:
+			"The leading man of a synagogue, who looked after the building and arranged who read and taught at worship.",
+		aliases: ["ruler of the synagogue", "rulers of the synagogue"],
+	},
+	{
+		id: "greeks",
+		name: "Greeks",
+		kind: "group",
+		summary:
+			"People of Greek language and culture, and so Gentiles in general. The Greeks who came to the Passover were probably ‘God-fearers’, who worshipped the God of Israel without becoming Jews.",
+		aliases: ["Greeks", "Greek"],
+		scope: "Mark 7:26; John 7:35, 12:20",
+	},
+	{
+		id: "romans",
+		name: "Romans",
+		kind: "group",
+		summary:
+			"The rulers of the land since 63 BC. The council feared that a popular Messiah would bring the legions down on temple and nation, as a revolt did in AD 70.",
+	},
+	{
+		id: "dispersion",
+		name: "The Dispersion",
+		kind: "group",
+		summary:
+			"The Jews who lived outside the land of Israel, from Babylon to Rome: probably more than lived in it. Often called by its Greek name, the Diaspora.",
+		aliases: ["Dispersion"],
+	},
 ];
 
 export const terms: Entity[] = [
@@ -208,15 +249,24 @@ export const terms: Entity[] = [
 		name: "Son of God",
 		kind: "term",
 		summary:
-			"A title used of Israel's king and of Israel itself; in Matthew it marks Jesus' unique relationship to the Father.",
-		aliases: ["Son of God", "Son of the living God", "Son"],
+			"A title used of Israel's king and of Israel itself; in the Gospels it marks Jesus' unique relationship to the Father.",
+		aliases: [
+			"Son of God",
+			"Son of the living God",
+			"Son of the Most High",
+			"Son of the Most High God",
+			"God’s Son",
+			"Son",
+		],
+		// Where “Son” is how someone speaks to a son, or to a younger man.
+		except: "Matthew 9:2, 21:28; Mark 2:5; Luke 2:48, 15:31, 16:25",
 	},
 	{
 		id: "king-of-jews",
 		name: "King of the Jews",
 		kind: "term",
 		summary:
-			"The title the wise men use for the newborn Jesus, and the charge written over his cross. To Rome, claiming it meant rebellion against Caesar.",
+			"The title the wise men use for the newborn Jesus in Matthew, and the charge written over his cross. To Rome, claiming it meant rebellion against Caesar.",
 		aliases: ["King of the Jews", "KING OF THE JEWS", "King of Israel"],
 	},
 	{
@@ -224,7 +274,7 @@ export const terms: Entity[] = [
 		name: "Son of David",
 		kind: "term",
 		summary:
-			"A title for the expected Messiah as heir of King David. The sick and the crowds in Matthew call Jesus by it.",
+			"A title for the expected Messiah as heir of King David. The sick and the crowds call Jesus by it.",
 		aliases: ["son of David", "Son of David"],
 	},
 	{
@@ -236,6 +286,7 @@ export const terms: Entity[] = [
 		aliases: [
 			"Kingdom of Heaven",
 			"Kingdom of God",
+			"God’s Kingdom",
 			"Kingdom of their Father",
 			"Kingdom",
 		],
@@ -256,6 +307,7 @@ export const terms: Entity[] = [
 			"The Hebrew Bible: the Law, the Prophets and the Writings, read in Hebrew and in Greek translation. Matthew quotes it over 60 times.",
 		aliases: [
 			"Scriptures",
+			"Scripture",
 			"the law and the prophets",
 			"the law or the prophets",
 		],
@@ -273,7 +325,7 @@ export const terms: Entity[] = [
 		name: "Angel",
 		kind: "term",
 		summary:
-			"A messenger from God. An angel of the Lord guides Joseph in dreams and announces the resurrection.",
+			"A messenger from God. Angels announce Jesus’ birth and his resurrection.",
 		aliases: ["angel", "angels"],
 	},
 	{
@@ -341,7 +393,11 @@ export const terms: Entity[] = [
 		kind: "event",
 		summary:
 			"The seven-day festival that begins with Passover, when no leavened bread is eaten.",
-		aliases: ["unleavened bread"],
+		aliases: [
+			"unleavened bread",
+			"feast of unleavened bread",
+			"Feast of Unleavened Bread",
+		],
 	},
 	{
 		id: "preparation-day",
@@ -349,7 +405,7 @@ export const terms: Entity[] = [
 		kind: "event",
 		summary:
 			"Friday, the day of getting ready for the Sabbath. Jesus died and was buried on it.",
-		aliases: ["Preparation Day"],
+		aliases: ["Preparation Day", "Preparation"],
 	},
 	{
 		id: "baptism",
@@ -388,7 +444,7 @@ export const terms: Entity[] = [
 		name: "Immanuel",
 		kind: "term",
 		summary:
-			"Hebrew for ‘God with us’, from Isaiah 7:14. Matthew begins and ends with this promise: ‘I am with you always’.",
+			"Hebrew for ‘God with us’, from Isaiah 7:14. Matthew’s Gospel begins and ends with this promise: ‘I am with you always’.",
 	},
 	{
 		id: "hosanna",
@@ -402,7 +458,8 @@ export const terms: Entity[] = [
 		name: "Rabbi",
 		kind: "term",
 		summary:
-			"‘My master’: a respectful title for a teacher of the Law. Jesus tells his disciples not to seek the title.",
+			"‘My master’: a respectful title for a teacher of the Law. Jesus tells his disciples not to seek the title. ‘Rabboni’ is a fuller Aramaic form.",
+		aliases: ["Rabbi", "Rabboni"],
 	},
 	{
 		id: "amen",
@@ -432,7 +489,11 @@ export const terms: Entity[] = [
 		kind: "term",
 		summary:
 			"‘My God, my God, why have you forsaken me?’ Jesus' cry from the cross, the opening of Psalm 22, in Hebrew and Aramaic.",
-		aliases: ["Eli, Eli, lima sabachthani", "Eli"],
+		aliases: [
+			"Eli, Eli, lima sabachthani",
+			"Eloi, Eloi, lama sabachthani",
+			"Eli",
+		],
 	},
 	{
 		id: "phylacteries",
@@ -505,6 +566,7 @@ export const terms: Entity[] = [
 		summary:
 			"Rome's execution for slaves and rebels: a slow, public death by being nailed or tied to a wooden cross. The condemned carried the crossbeam.",
 		aliases: ["cross", "crucify", "crucified", "crucifixion"],
+		except: "Luke 16:26",
 	},
 	{
 		id: "crown-thorns",
@@ -529,6 +591,226 @@ export const terms: Entity[] = [
 		summary:
 			"Tombs were whitewashed before festivals so pilgrims would not touch them by accident and become unclean.",
 		aliases: ["whitened tombs"],
+	},
+	{
+		id: "word",
+		name: "The Word (Logos)",
+		kind: "term",
+		summary:
+			"John’s name for the Son before he became man. The Greek logos means ‘word’ and ‘reason’; it recalls God creating by his word in Genesis 1, and the Wisdom of the Old Testament.",
+		aliases: ["Word"],
+		scope: "John 1:1-14",
+	},
+	{
+		id: "lamb-of-god",
+		name: "Lamb of God",
+		kind: "term",
+		summary:
+			"John the Baptizer’s title for Jesus. It recalls the Passover lamb and the suffering Servant, ‘as a lamb that is led to the slaughter’ (Isaiah 53:7).",
+		aliases: ["Lamb of God"],
+	},
+	{
+		id: "counselor",
+		name: "Counselor (Paraclete)",
+		kind: "term",
+		summary:
+			"Jesus’ name in John for the Holy Spirit. The Greek parakletos is one called to someone’s side: a helper, comforter and advocate.",
+		aliases: ["Counselor"],
+	},
+	{
+		id: "eternal-life",
+		name: "Eternal life",
+		kind: "term",
+		summary:
+			"The life of the age to come, God’s own life shared with people. In John it begins already now, for those who know the Father and the Son.",
+		aliases: ["eternal life"],
+	},
+	{
+		id: "born-anew",
+		name: "Born anew",
+		kind: "term",
+		summary:
+			"The Greek can mean both ‘again’ and ‘from above’. Nicodemus takes it the first way; Jesus speaks of birth ‘of water and Spirit’, which the Church understands as baptism.",
+		aliases: ["born anew"],
+	},
+	{
+		id: "living-water",
+		name: "Living water",
+		kind: "term",
+		summary:
+			"In everyday speech, fresh running water rather than water from a cistern. Jesus uses it for the gift of the Holy Spirit.",
+		aliases: ["living water"],
+	},
+	{
+		id: "manna",
+		name: "Manna",
+		kind: "term",
+		summary:
+			"The ‘bread from heaven’ that fed Israel for forty years in the wilderness (Exodus 16). Jesus calls himself the true bread from heaven.",
+		aliases: ["manna"],
+	},
+	{
+		id: "resurrection",
+		name: "Resurrection",
+		kind: "term",
+		summary:
+			"The raising of the dead at the last day. Pharisees and most Jews hoped for it; Sadducees denied it. Christians confess that it has begun with Jesus.",
+		aliases: ["resurrection"],
+	},
+	{
+		id: "paradise",
+		name: "Paradise",
+		kind: "term",
+		summary:
+			"From a Persian word for a walled garden, used in Greek for Eden, and so for the place where the righteous rest with God.",
+	},
+	{
+		id: "abrahams-bosom",
+		name: "Abraham’s bosom",
+		kind: "term",
+		summary:
+			"The place of honour beside Abraham, as at a banquet where guests lie side by side: a picture of the rest of the righteous dead.",
+		aliases: ["Abraham’s bosom"],
+	},
+	{
+		id: "abyss",
+		name: "Abyss",
+		kind: "term",
+		summary:
+			"The bottomless deep, thought of as the prison of evil spirits.",
+		aliases: ["abyss"],
+	},
+	{
+		id: "circumcision",
+		name: "Circumcision",
+		kind: "term",
+		summary:
+			"The sign of God’s covenant with Abraham, given to every Jewish boy on his eighth day, when he also received his name.",
+		aliases: ["circumcision", "circumcise", "circumcised"],
+	},
+	{
+		id: "purification",
+		name: "Purification",
+		kind: "term",
+		summary:
+			"Washing and offerings that made a person ritually clean again after childbirth, sickness or contact with the dead, and so able to enter the temple.",
+		aliases: ["purification", "purifying"],
+	},
+	{
+		id: "division-abijah",
+		name: "Division of Abijah",
+		kind: "group",
+		summary:
+			"One of the 24 divisions of priests, which took turns to serve in the temple for a week, twice a year. Abijah’s was the eighth (1 Chronicles 24:10).",
+		aliases: ["priestly division of Abijah"],
+	},
+	{
+		id: "incense-altar",
+		name: "Altar of incense",
+		kind: "object",
+		summary:
+			"The small golden altar inside the temple, in front of the inner veil, where a priest chosen by lot burned incense morning and evening.",
+		aliases: ["altar of incense"],
+	},
+	{
+		id: "booths",
+		name: "Feast of Booths",
+		kind: "event",
+		summary:
+			"The joyful autumn harvest feast, also called Tabernacles, when families lived for a week in huts of branches to recall the years in the wilderness. Water was poured at the altar and great lamps lit the temple court.",
+		aliases: ["Feast of Booths"],
+	},
+	{
+		id: "dedication",
+		name: "Feast of the Dedication",
+		kind: "event",
+		summary:
+			"Hanukkah: eight days in winter that recall the cleansing of the temple by Judas Maccabeus in 164 BC, after a pagan altar had been set up in it.",
+		aliases: ["Feast of the Dedication"],
+	},
+	{
+		id: "census",
+		name: "The enrollment (census)",
+		kind: "event",
+		summary: "A registration of people and property for Roman taxes.",
+		aliases: ["first enrollment"],
+	},
+	{
+		id: "psalms",
+		name: "Psalms",
+		kind: "term",
+		summary:
+			"Israel’s book of 150 songs and prayers, many linked with David. Jesus quotes Psalm 110, ‘The Lord said to my Lord’, about the Messiah.",
+		aliases: ["book of Psalms", "Psalms", "psalms"],
+	},
+	{
+		id: "corban",
+		name: "Corban",
+		kind: "term",
+		summary:
+			"Hebrew for ‘offering’: a vow that set property apart for God, so that it could not be used for anyone else, even one’s own parents.",
+	},
+	{
+		id: "abba",
+		name: "Abba",
+		kind: "term",
+		summary:
+			"Aramaic for ‘father’, the warm word used within a family. Jesus’ prayer in Gethsemane; the first Christians prayed it too (Romans 8:15).",
+	},
+	{
+		id: "talitha-cumi",
+		name: "Talitha cumi",
+		kind: "term",
+		summary:
+			"Aramaic, Jesus’ everyday language: ‘Little girl, get up!’ Mark keeps his very words.",
+		aliases: ["Talitha cumi"],
+	},
+	{
+		id: "ephphatha",
+		name: "Ephphatha",
+		kind: "term",
+		summary:
+			"Aramaic for ‘Be opened!’, which Jesus said to a deaf man. Mark keeps the word itself.",
+	},
+	{
+		id: "boanerges",
+		name: "Boanerges",
+		kind: "term",
+		summary:
+			"‘Sons of Thunder’: Jesus’ nickname for James and John, perhaps for their fiery temper. They once wanted to call down fire on a village.",
+		aliases: ["Boanerges", "Sons of Thunder"],
+	},
+	{
+		id: "feeding-trough",
+		name: "Feeding trough (manger)",
+		kind: "object",
+		summary:
+			"A trough for animals’ food, of stone or wood. Tradition since the 100s places the birth of Jesus in a cave at Bethlehem used as a stable.",
+		aliases: ["feeding trough"],
+	},
+	{
+		id: "linen-cloths",
+		name: "Linen cloths",
+		kind: "object",
+		summary:
+			"The dead were wrapped in linen with spices, and a separate cloth covered the face. In the empty tomb they were left behind.",
+		aliases: ["linen cloths", "linen cloth"],
+	},
+	{
+		id: "treasury",
+		name: "Temple treasury",
+		kind: "place",
+		summary:
+			"The part of the Court of the Women where thirteen trumpet-shaped chests stood to receive offerings.",
+		aliases: ["treasury"],
+	},
+	{
+		id: "vinegar",
+		name: "Vinegar (sour wine)",
+		kind: "object",
+		summary:
+			"Cheap, sharp wine mixed with water, the everyday drink of Roman soldiers. Giving it to Jesus recalls Psalm 69:21.",
+		aliases: ["vinegar"],
 	},
 ];
 
@@ -561,7 +843,7 @@ export const money: Entity[] = [
 		summary:
 			"The kodrantes, the smallest Roman bronze coin, worth 1⁄64 of a denarius: a few minutes of a day's wage.",
 		facts: [["Worth", "1⁄64 denarius"]],
-		aliases: ["penny"],
+		aliases: ["penny", "quadrans"],
 	},
 	{
 		id: "didrachma",
@@ -601,6 +883,33 @@ export const money: Entity[] = [
 			"Judas' price, probably shekels of Tyre: about four months' wages, and the price of a slave in Exodus 21:32. Zechariah 11 mentions the same sum.",
 		aliases: ["thirty pieces of silver", "pieces of silver"],
 	},
+	{
+		id: "drachma",
+		name: "Drachma",
+		kind: "money",
+		summary:
+			"A silver Greek coin worth about a day’s wage, like the denarius. Ten may have been a woman’s savings or dowry.",
+		facts: [["Worth", "≈ 1 denarius"]],
+		aliases: ["drachma"],
+	},
+	{
+		id: "mina",
+		name: "Mina",
+		kind: "money",
+		summary:
+			"A sum of 100 drachmas, about three months’ wages for a labourer; sixty made a talent.",
+		facts: [["Worth", "≈ 100 denarii"]],
+		aliases: ["mina", "minas"],
+	},
+	{
+		id: "lepton",
+		name: "Two small coins (lepta)",
+		kind: "money",
+		summary:
+			"The lepton was the smallest coin in use, thin copper, worth 1⁄128 of a denarius. The widow could have kept one of her two.",
+		facts: [["Worth", "1⁄128 denarius each"]],
+		aliases: ["two small brass coins"],
+	},
 ];
 
 export const measures: Entity[] = [
@@ -636,7 +945,68 @@ export const measures: Entity[] = [
 		kind: "measure",
 		summary:
 			"The day was counted from about 6 a.m.: the third hour is about 9 a.m., the sixth noon, the ninth 3 p.m. and the eleventh 5 p.m.",
-		aliases: ["third hour", "sixth hour", "ninth hour", "eleventh hour"],
+		aliases: [
+			"third hour",
+			"sixth hour",
+			"seventh hour",
+			"ninth hour",
+			"tenth hour",
+			"eleventh hour",
+		],
+	},
+	{
+		id: "stadia",
+		name: "Stadion",
+		kind: "measure",
+		summary:
+			"A Greek measure of distance, the length of a running track, about 185 metres. Eight made a Roman mile.",
+		facts: [["Length", "≈ 185 m"]],
+		aliases: ["stadia"],
+	},
+	{
+		id: "cubit",
+		name: "Cubit",
+		kind: "measure",
+		summary: "The length of a forearm, from the elbow to the fingertips.",
+		facts: [["Length", "≈ 45 cm"]],
+		aliases: ["cubit", "cubits"],
+	},
+	{
+		id: "bath",
+		name: "Bath (batos)",
+		kind: "measure",
+		summary:
+			"A Hebrew measure for liquids. A hundred of oil was the yield of well over a hundred olive trees.",
+		facts: [["Volume", "≈ 22–40 litres"]],
+		aliases: ["batos"],
+	},
+	{
+		id: "cor",
+		name: "Cor",
+		kind: "measure",
+		summary:
+			"The largest Hebrew dry measure, ten times the bath. A hundred of wheat was the harvest of a large farm.",
+		facts: [["Volume", "≈ 220–400 litres"]],
+		aliases: ["cors"],
+	},
+	{
+		id: "metretes",
+		name: "Metretes",
+		kind: "measure",
+		summary:
+			"A Greek measure for liquids. Six jars of two or three each held some 500 to 700 litres.",
+		facts: [["Volume", "≈ 39 litres"]],
+		aliases: ["metretes"],
+	},
+	{
+		id: "pound",
+		name: "Roman pound (litra)",
+		kind: "measure",
+		summary:
+			"The Roman pound, about a third of a kilogram. Nicodemus’ hundred pounds of spices, over 30 kg, was a burial fit for a king.",
+		facts: [["Weight", "≈ 327 g"]],
+		aliases: ["pound", "Roman pounds"],
+		scope: "John 12:3, 19:39",
 	},
 ];
 
@@ -744,5 +1114,53 @@ export const nature: Entity[] = [
 		summary:
 			"Pigs were unclean under the Law; a large herd marks the east shore as Gentile land.",
 		aliases: ["herd of pigs"],
+	},
+	{
+		id: "nard",
+		name: "Nard",
+		kind: "nature",
+		summary:
+			"A fragrant oil from the root of a plant that grows in the Himalayas, brought by caravan and sealed in alabaster. A pound was worth nearly a year’s wages.",
+		aliases: ["nard"],
+	},
+	{
+		id: "hyssop",
+		name: "Hyssop",
+		kind: "nature",
+		summary:
+			"A small bushy herb, probably Syrian oregano. Israel used it to mark their doors with the blood of the Passover lamb (Exodus 12:22).",
+		aliases: ["hyssop"],
+	},
+	{
+		id: "sycamore",
+		name: "Sycamore tree",
+		kind: "nature",
+		summary:
+			"The sycamore fig, a broad evergreen with low branches that are easy to climb, grown in the Jordan valley and the lowlands for its fruit and wood. The tree Jesus names in Luke 17:6 is probably the black mulberry.",
+		aliases: ["sycamore tree"],
+	},
+	{
+		id: "carob-pods",
+		name: "Carob pods",
+		kind: "nature",
+		summary:
+			"The long, sweet pods of the carob tree, food for animals and for the very poor.",
+		aliases: ["pods"],
+	},
+	{
+		id: "palm-branches",
+		name: "Palm branches",
+		kind: "nature",
+		summary:
+			"A sign of victory and joy, waved at the Feast of Booths and when the Maccabees freed Jerusalem. Only John mentions palms, which gave Palm Sunday its name.",
+		aliases: ["branches of the palm trees"],
+	},
+	{
+		id: "vine",
+		name: "Vine",
+		kind: "nature",
+		summary:
+			"The grapevine, one of the land’s chief crops, cut back hard each year so that it bears more fruit. In the Prophets it is a picture of Israel; Jesus calls himself the true vine.",
+		aliases: ["vine"],
 	},
 ];

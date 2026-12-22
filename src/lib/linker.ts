@@ -4,13 +4,14 @@
  */
 import { entities } from "../data/entities/index.ts";
 import type { Entity } from "../data/types.ts";
-import { inRanges, key, parseRanges, type Range } from "./refs.ts";
+import { inRanges, parseRanges, type Range, type VerseKey } from "./refs.ts";
 
 export type Segment = { text: string } | { text: string; id: string };
 
 interface Candidate {
 	id: string;
 	scope?: Range[];
+	except?: Range[];
 }
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -28,9 +29,13 @@ export function buildLinker(list: Entity[]) {
 		byText.set(k, arr);
 	};
 	for (const e of list) {
-		const scope = e.scope ? parseRanges(e.scope) : undefined;
-		const c: Candidate = scope ? { id: e.id, scope } : { id: e.id };
-		for (const a of e.aliases ?? [e.name]) {
+		const except = e.except ? parseRanges(e.except) : undefined;
+		for (const alias of e.aliases ?? [e.name]) {
+			const [a, spec] =
+				typeof alias === "string" ? [alias, e.scope] : alias;
+			const c: Candidate = spec
+				? { id: e.id, scope: parseRanges(spec) }
+				: { id: e.id, except };
 			add(a, c);
 			if (a === a.toLowerCase()) add(capitalise(a), c);
 		}
@@ -42,29 +47,20 @@ export function buildLinker(list: Entity[]) {
 		"gu",
 	);
 
-	function resolve(
-		text: string,
-		chapter: number,
-		verse: number,
-	): string | undefined {
+	function resolve(text: string, k: VerseKey): string | undefined {
 		const cands = byText.get(norm(text));
 		if (!cands) return undefined;
-		const k = key(chapter, verse);
 		return (
 			cands.find((c) => c.scope && inRanges(c.scope, k)) ??
-			cands.find((c) => !c.scope)
+			cands.find((c) => !c.scope && !(c.except && inRanges(c.except, k)))
 		)?.id;
 	}
 
-	return function link(
-		text: string,
-		chapter: number,
-		verse: number,
-	): Segment[] {
+	return function link(text: string, k: VerseKey): Segment[] {
 		const out: Segment[] = [];
 		let last = 0;
 		for (const m of text.matchAll(re)) {
-			const id = resolve(m[0], chapter, verse);
+			const id = resolve(m[0], k);
 			if (!id) continue;
 			if (m.index > last) out.push({ text: text.slice(last, m.index) });
 			out.push({ text: m[0], id });

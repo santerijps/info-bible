@@ -21,14 +21,17 @@ export interface Entity {
 	/**
 	 * Words in the text that refer to this entity. Case matters for capitalised
 	 * aliases; an all-lowercase alias also matches with a capital first letter.
+	 * An alias may carry its own passages, which then replace `scope` for it.
 	 */
-	aliases?: string[];
+	aliases?: (string | [text: string, scope: string])[];
 	/**
-	 * Limits the aliases to these passages ("1:1-17", "13:55", "26:6-13").
+	 * Limits the aliases to these passages ("Matthew 1:1-17", "Mark 6:3; Luke 4").
 	 * Used to tell apart people who share a name. A scoped alias wins over an
 	 * unscoped one with the same text.
 	 */
 	scope?: string;
+	/** Passages where the unscoped aliases mean something else, and are not linked. */
+	except?: string;
 	/** For places: [longitude, latitude]. */
 	at?: [number, number];
 	/** Map location for a person or event, to show on the map from the popup. */
@@ -84,7 +87,7 @@ export interface Profile {
 	children?: Kin[];
 	/** People outside the family who matter in their story. */
 	associates?: Kin[];
-	/** Where else to read about them, outside Matthew. */
+	/** Where else in the Bible to read about them. */
 	scripture?: string[];
 	/** Commemoration in the Orthodox calendar. */
 	feast?: string;
@@ -113,7 +116,7 @@ export interface Era {
 }
 
 export interface Scene {
-	/** Verse range, e.g. "2:1-12" or "26:57-27:2". */
+	/** Verse range in the scene's own book, e.g. "2:1-12" or "26:57-27:2". */
 	range: string;
 	title: string;
 	/** Main place, its id from places. */

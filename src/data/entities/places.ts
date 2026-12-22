@@ -93,8 +93,8 @@ export const places: Entity[] = [
 		kind: "place",
 		at: [35.6505, 32.8253],
 		summary:
-			"The east shore of the Sea of Galilee, in the Decapolis, where Jesus drove demons into pigs. Manuscripts differ: Gergesa, Gadara or Gerasa. Gergesa is probably Kursi, by the shore.",
-		aliases: ["Gergesenes"],
+			"The east shore of the Sea of Galilee, in the Decapolis, where Jesus drove demons into pigs. Manuscripts differ: Gergesa, Gadara or Gerasa, so Mark and Luke have ‘Gadarenes’ here. Gergesa is probably Kursi, by the shore.",
+		aliases: ["Gergesenes", "Gadarenes"],
 	},
 	{
 		id: "tyre",
@@ -189,6 +189,7 @@ export const places: Entity[] = [
 		at: [43.153, 36.3594],
 		summary:
 			"Capital of the Assyrian empire on the Tigris, opposite modern Mosul. It repented at Jonah's preaching; it was destroyed in 612 BC.",
+		aliases: ["Nineveh", "Ninevites"],
 	},
 	{
 		id: "sodom",
@@ -298,7 +299,13 @@ export const places: Entity[] = [
 		at: [35.2445, 31.7784],
 		summary:
 			"The ridge east of Jerusalem across the Kidron valley, about 80 m higher than the Temple Mount. Jesus taught about the end of the age there.",
-		aliases: ["Mount of Olives", "mount of Olives"],
+		aliases: [
+			"Mount of Olives",
+			"mount of Olives",
+			"mount that is called Olivet",
+			"mountain that is called Olivet",
+			"Olivet",
+		],
 	},
 	{
 		id: "gethsemane",
@@ -315,6 +322,12 @@ export const places: Entity[] = [
 		at: [35.2296, 31.7784],
 		summary:
 			"‘The place of a skull’, just outside the city walls of the time, where Jesus was crucified. Since the 300s it has been located at the Church of the Holy Sepulchre.",
+		aliases: [
+			"Golgotha",
+			"place of a skull",
+			"Place of a Skull",
+			"The Skull",
+		],
 	},
 	{
 		id: "praetorium",
@@ -355,7 +368,13 @@ export const places: Entity[] = [
 			["Size", "≈ 21 × 13 km"],
 			["Also called", "Lake of Gennesaret, Sea of Tiberias"],
 		],
-		aliases: ["Sea of Galilee", "sea of Galilee"],
+		aliases: [
+			"Sea of Galilee",
+			"sea of Galilee",
+			"Sea of Tiberias",
+			"sea of Tiberias",
+			"lake of Gennesaret",
+		],
 	},
 	{
 		id: "jordan",
@@ -373,6 +392,7 @@ export const places: Entity[] = [
 		at: [35.548, 31.838],
 		summary:
 			"John's traditional baptising place, on the Jordan near Jericho, called ‘Bethany beyond the Jordan’ in John's Gospel.",
+		aliases: ["Bethany beyond the Jordan"],
 	},
 	{
 		id: "wilderness-judea",
@@ -425,7 +445,7 @@ export const places: Entity[] = [
 		summary:
 			"The fertile northern region, ruled in Jesus' day by Herod Antipas. Jewish but surrounded by Gentile lands: Isaiah's ‘Galilee of the Gentiles’. Jesus grew up and ministered here.",
 		facts: [["Ruled by", "Herod Antipas, 4 BC – AD 39"]],
-		aliases: ["Galilee", "Galilean"],
+		aliases: ["Galilee", "Galilean", "Galileans"],
 	},
 	{
 		id: "judea",
@@ -444,7 +464,7 @@ export const places: Entity[] = [
 		summary:
 			"The tribal land and old kingdom of Judah in the southern hills, later called Judea. Bethlehem lay in it.",
 		aliases: ["Judah"],
-		scope: "2:6",
+		scope: "Matthew 2:6; Luke 1:39",
 	},
 	{
 		id: "samaria",
@@ -478,6 +498,7 @@ export const places: Entity[] = [
 		at: [36.5, 34.2],
 		summary:
 			"The large Roman province to the north, governed from Antioch. It took in Phoenicia and the Decapolis.",
+		aliases: ["Syria", "Syrian"],
 	},
 	{
 		id: "egypt",
@@ -510,6 +531,7 @@ export const places: Entity[] = [
 		at: [35.2, 32.0],
 		summary:
 			"The people descended from Jacob (renamed Israel) and their land. Matthew uses the name for the whole people of God, ‘the lost sheep of the house of Israel’.",
+		aliases: ["Israel", "Israelite"],
 	},
 	{
 		id: "canaan",
@@ -518,5 +540,192 @@ export const places: Entity[] = [
 		at: [35.1, 31.9],
 		summary:
 			"The old name for the land between the Jordan and the Mediterranean, promised to Abraham.",
+	},
+
+	// Others in Mark, Luke and John
+	{
+		id: "cana",
+		name: "Cana",
+		kind: "place",
+		at: [35.3014, 32.822],
+		summary:
+			"A village in the hills of Galilee, home of Nathanael, where Jesus turned water into wine. Probably Khirbet Qana, north of Nazareth; pilgrims visit Kafr Kanna, which is nearer.",
+		facts: [["Region", "Galilee"]],
+	},
+	{
+		id: "nain",
+		name: "Nain",
+		kind: "place",
+		at: [35.348, 32.631],
+		summary:
+			"A village on the slope of the hill of Moreh, about 9 km south-east of Nazareth, where Jesus raised a widow’s only son.",
+	},
+	{
+		id: "emmaus",
+		name: "Emmaus",
+		kind: "place",
+		at: [35.1361, 31.8397],
+		summary:
+			"A village sixty stadia (about 11 km) from Jerusalem. Its site is uncertain: el-Qubeibeh, shown here, Abu Ghosh and Motza have been proposed, and Nicopolis, much further off, is the oldest tradition.",
+	},
+	{
+		id: "dalmanutha",
+		name: "Dalmanutha",
+		kind: "place",
+		at: [35.512, 32.838],
+		summary:
+			"A place on the west shore of the Sea of Galilee, named only by Mark. Matthew has Magdala here, so it was probably close by; its site is not certain.",
+	},
+	{
+		id: "zarephath",
+		name: "Zarephath",
+		kind: "place",
+		at: [35.2917, 33.4575],
+		summary:
+			"A Phoenician town between Tyre and Sidon where Elijah stayed with a widow during the famine and raised her son (1 Kings 17).",
+	},
+	{
+		id: "ein-karem",
+		name: "Ein Karem",
+		kind: "place",
+		at: [35.1622, 31.7672],
+		summary:
+			"A village in the hills west of Jerusalem, by tradition the home of Zacharias and Elizabeth and the birthplace of John the Baptizer. Luke says only ‘a city of Judah’.",
+	},
+	{
+		id: "sychar",
+		name: "Sychar",
+		kind: "place",
+		at: [35.287, 32.214],
+		summary:
+			"A town in Samaria near Jacob’s well, probably Askar, at the foot of Mount Ebal and close to ancient Shechem.",
+	},
+	{
+		id: "jacobs-well",
+		name: "Jacob’s well",
+		kind: "place",
+		at: [35.2853, 32.2094],
+		summary:
+			"A deep well near Shechem where Jesus asked a Samaritan woman for water. It is still there, inside an Orthodox church in Nablus.",
+		aliases: ["Jacob’s well"],
+	},
+	{
+		id: "mount-gerizim",
+		name: "Mount Gerizim",
+		kind: "place",
+		at: [35.2733, 32.2003],
+		summary:
+			"The holy mountain of the Samaritans, 881 m high, above Jacob’s well. Their temple there was destroyed by the Jewish ruler John Hyrcanus about 110 BC, but they kept worshipping on it, as they do today.",
+		aliases: ["this mountain"],
+		scope: "John 4:20-21",
+	},
+	{
+		id: "aenon",
+		name: "Enon (Aenon)",
+		kind: "place",
+		at: [35.55, 32.37],
+		summary:
+			"A place with ‘much water’ near Salim, where John baptised. The name means ‘springs’. An old tradition puts it in the Jordan valley south of Scythopolis; others look near Shechem.",
+		aliases: ["Enon"],
+	},
+	{
+		id: "salim",
+		name: "Salim",
+		kind: "place",
+		at: [35.53, 32.39],
+		summary:
+			"A place near Enon, where John baptised. Its site is uncertain, probably in the Jordan valley south of Scythopolis.",
+	},
+	{
+		id: "ephraim",
+		name: "Ephraim",
+		kind: "place",
+		at: [35.3006, 31.9528],
+		summary:
+			"A town on the edge of the wilderness where Jesus withdrew with his disciples before his last Passover. Probably modern Taybeh, about 20 km north-east of Jerusalem.",
+	},
+	{
+		id: "bethesda",
+		name: "Pool of Bethesda",
+		kind: "place",
+		at: [35.2361, 31.7815],
+		summary:
+			"A double pool north of the temple, by the sheep gate. Excavation has found the two basins, with porches on four sides and a fifth between them, as John describes.",
+		aliases: ["Bethesda"],
+	},
+	{
+		id: "siloam",
+		name: "Siloam",
+		kind: "place",
+		at: [35.2351, 31.7703],
+		summary:
+			"The pool at the southern end of Jerusalem, fed from the Gihon spring by King Hezekiah’s tunnel. Its broad steps were found in 2004. Luke also mentions a tower there that fell and killed eighteen people.",
+	},
+	{
+		id: "kidron",
+		name: "Kidron",
+		kind: "place",
+		at: [35.2378, 31.7765],
+		summary:
+			"The valley between Jerusalem and the Mount of Olives, whose stream runs only after winter rain. David crossed it in flight from Absalom, and Jesus on the night of his arrest.",
+	},
+	{
+		id: "solomons-porch",
+		name: "Solomon’s porch",
+		kind: "place",
+		at: [35.2369, 31.7785],
+		summary:
+			"The covered colonnade along the east side of the temple court, thought to be older than Herod’s building. The first Christians met there (Acts 5:12).",
+		aliases: ["Solomon’s porch"],
+	},
+	{
+		id: "herod-lodging",
+		name: "Herod Antipas’ lodging",
+		kind: "place",
+		at: [35.2324, 31.7764],
+		summary:
+			"Where Antipas stayed when he came to Jerusalem for the feasts, probably the old palace of the Hasmonean kings, between the temple and the governor’s headquarters.",
+	},
+	{
+		id: "gabbatha",
+		name: "The Pavement (Gabbatha)",
+		kind: "place",
+		at: [35.2281, 31.7759],
+		summary:
+			"The paved place outside the governor’s headquarters where Pilate sat in judgement on Jesus. The meaning of Gabbatha is uncertain, perhaps ‘raised place’.",
+		aliases: ["The Pavement", "Gabbatha"],
+	},
+	{
+		id: "idumea",
+		name: "Idumaea",
+		kind: "region",
+		at: [34.95, 31.2],
+		summary:
+			"The land south of Judea, settled by Edomites after the exile and made Jewish by force about 125 BC. Herod the Great’s family came from it.",
+		aliases: ["Idumaea"],
+	},
+	{
+		id: "ituraea",
+		name: "Ituraea",
+		kind: "region",
+		at: [35.85, 33.35],
+		summary:
+			"A district around Mount Hermon, named after an Arab people, part of the territory of Philip the tetrarch.",
+	},
+	{
+		id: "trachonitis",
+		name: "Trachonitis",
+		kind: "region",
+		at: [36.5, 33.05],
+		summary:
+			"‘Rough country’: the lava lands south of Damascus, known for bandits, part of the territory of Philip the tetrarch.",
+	},
+	{
+		id: "abilene",
+		name: "Abilene",
+		kind: "region",
+		at: [36.1, 33.62],
+		summary:
+			"A small district around the town of Abila, north-west of Damascus, ruled by Lysanias.",
 	},
 ];

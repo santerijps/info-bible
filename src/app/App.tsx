@@ -7,10 +7,17 @@ import {
 	useState,
 } from "preact/hooks";
 import { entityById } from "../data/entities/index.ts";
-import { book, mentions } from "../lib/book.ts";
+import { gospel, neighbour } from "../data/gospels.ts";
+import { bookText, mentions } from "../lib/book.ts";
 import type { ViewBox, Zoom } from "../lib/mapview.ts";
-import { chapterOf, key, verseOf, type VerseKey } from "../lib/refs.ts";
-import { chapterHref, parseHash, type Route } from "../lib/route.ts";
+import {
+	bookOf,
+	chapterName,
+	chapterOf,
+	key,
+	type VerseKey,
+} from "../lib/refs.ts";
+import { chapterHref, parseHash, verseHref, type Route } from "../lib/route.ts";
 import { indexedScenes, sceneAt } from "../lib/scenes.ts";
 import { ChapterFooter } from "./Footer.tsx";
 import {
@@ -33,7 +40,6 @@ import { Reader } from "./Reader.tsx";
 import { Sheet } from "./Sheet.tsx";
 import { prefersReducedMotion, useNarrow, useSettings } from "./settings.ts";
 
-const COUNT = book.chapters.length;
 const READING_LINE = 0.32; // the verse at this height of the window is "current"
 
 /** A sensible zoom for showing one place on its own. */
@@ -56,13 +62,16 @@ interface OpenPopup {
 	tab?: ProfileTab | null;
 }
 
+/** The key of a verse's chapter: that of its verse 0. */
+const chapterStart = (k: VerseKey) => key(bookOf(k), chapterOf(k), 0);
+
 /** The start of a scene's year or span. */
 const yearOf = (y: number | [number, number]) => (Array.isArray(y) ? y[0] : y);
 
 function useRoute(): Route {
-	const [route, setRoute] = useState(() => parseHash(location.hash, COUNT));
+	const [route, setRoute] = useState(() => parseHash(location.hash));
 	useEffect(() => {
-		const on = () => setRoute(parseHash(location.hash, COUNT));
+		const on = () => setRoute(parseHash(location.hash));
 		window.addEventListener("hashchange", on);
 		return () => window.removeEventListener("hashchange", on);
 	}, []);
@@ -77,20 +86,28 @@ export function App() {
 	// An entry link (#/e/id) opens the chapter of its first mention. The
 	// history page keeps the chapter the reader came from, to go back to.
 	const pendingEntry = useRef<string | null>(null);
-	const lastChapter = useRef(1);
-	const chapterNo =
+	const lastChapter = useRef(key(1, 1, 0));
+	/** The open chapter, as the key of its verse 0. */
+	const chapterKey =
 		route.kind === "chapter"
-			? route.chapter
+			? key(route.book, route.chapter, 0)
 			: route.kind === "entry"
-				? chapterOf(mentions().get(route.id)?.[0] ?? key(1, 1))
+				? chapterStart(mentions().get(route.id)?.[0] ?? key(1, 1, 1))
 				: lastChapter.current;
-	lastChapter.current = chapterNo;
+	lastChapter.current = chapterKey;
+	const bookNo = bookOf(chapterKey);
+	const chapterNo = chapterOf(chapterKey);
+	const { name: bookName } = gospel(bookNo);
+	const before = neighbour(bookNo, chapterNo, -1);
+	const after = neighbour(bookNo, chapterNo, 1);
+	const book = bookText(bookNo);
+	const here = chapterName(bookNo, chapterNo);
 	const onHistory = route.kind === "history";
 	if (route.kind === "entry") pendingEntry.current = route.id;
 	const chapter = book.chapters[chapterNo - 1]!;
 
 	const [verse, setVerse] = useState<VerseKey>(
-		key(chapterNo, route.kind === "chapter" ? (route.verse ?? 1) : 1),
+		chapterKey + (route.kind === "chapter" ? (route.verse ?? 1) : 1),
 	);
 	const scene = sceneAt(verse);
 	// Where the reader was, kept while the history page is open: its jump to
@@ -134,7 +151,7 @@ export function App() {
 			window.scrollTo({ top: 0 });
 			return;
 		}
-		document.title = `Matthew ${chapterNo} · info·bible`;
+		document.title = `${here} · info·bible`;
 		const v = route.kind === "chapter" ? route.verse : undefined;
 		if (v) {
 			const el = document.getElementById(`v${chapterNo}-${v}`);
@@ -150,23 +167,23 @@ export function App() {
 			});
 			el?.classList.add("flash");
 			setTimeout(() => el?.classList.remove("flash"), 2400);
-			setVerse(key(chapterNo, v));
+			setVerse(chapterKey + v);
 		} else if (route.kind === "chapter") {
 			window.scrollTo({ top: 0 });
-			setVerse(key(chapterNo, 1));
+			setVerse(chapterKey + 1);
 		}
-	}, [chapterNo, route.kind === "chapter" ? route.verse : route.kind]);
+	}, [chapterKey, route.kind === "chapter" ? route.verse : route.kind]);
 
 	// ---- Chapter changes: bring the new text in with a short, quiet motion ----
 	// One chapter on slides in from the right, one back from the left; any other
-	// jump only fades. With reduced motion, only a quick fade.
-	const shownChapter = useRef(chapterNo);
+	// jump, or another book, only fades. With reduced motion, only a quick fade.
+	const shownChapter = useRef(chapterKey);
 	useLayoutEffect(() => {
 		const from = shownChapter.current;
-		shownChapter.current = chapterNo;
+		shownChapter.current = chapterKey;
 		const el = readerRef.current;
-		if (from === chapterNo || !el?.animate) return;
-		const step = chapterNo - from;
+		if (from === chapterKey || !el?.animate) return;
+		const step = (chapterKey - from) / 1000;
 		const still = prefersReducedMotion();
 		const dx = still || Math.abs(step) !== 1 ? 0 : 16 * Math.sign(step);
 		el.animate(
@@ -179,14 +196,14 @@ export function App() {
 				easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
 			},
 		);
-	}, [chapterNo]);
+	}, [chapterKey]);
 
 	// ---- An entry link: open its popup at its first mention ----
 	useEffect(() => {
 		const id = pendingEntry.current;
 		if (!id) return;
 		pendingEntry.current = null;
-		history.replaceState(null, "", chapterHref(chapterNo));
+		history.replaceState(null, "", chapterHref(bookNo, chapterNo));
 		const anchor = document.querySelector<HTMLElement>(
 			`.ent[data-entity="${id}"]`,
 		);
@@ -214,7 +231,7 @@ export function App() {
 			const line = window.scrollY + window.innerHeight * READING_LINE;
 			let lo = 0;
 			let hi = markers.length - 1;
-			let best = markers[0]?.k ?? key(chapterNo, 1);
+			let best = markers[0]?.k ?? chapterKey + 1;
 			while (lo <= hi) {
 				const mid = (lo + hi) >> 1;
 				if (markers[mid]!.top <= line) {
@@ -247,7 +264,7 @@ export function App() {
 			window.removeEventListener("scroll", onScroll);
 			if (raf) cancelAnimationFrame(raf);
 		};
-	}, [chapterNo, onHistory]);
+	}, [chapterKey, onHistory]);
 
 	// ---- Clicks on linked words and notes (one listener for the whole text) ----
 	const onTextClick = (e: MouseEvent) => {
@@ -281,11 +298,7 @@ export function App() {
 		setMapView(null);
 		setPopup(null);
 		// The whole-story page has no map: go back to the reading, map open there.
-		if (onHistory)
-			location.hash = chapterHref(
-				chapterOf(reading.current),
-				verseOf(reading.current),
-			);
+		if (onHistory) location.hash = verseHref(reading.current);
 		if (narrow) setSheet("map");
 		else if (!onHistory)
 			document
@@ -318,7 +331,7 @@ export function App() {
 	const goTo = (k: VerseKey) => {
 		setPopup(null);
 		setSheet(null);
-		location.hash = chapterHref(chapterOf(k), verseOf(k));
+		location.hash = verseHref(k);
 	};
 
 	// Following a relative opens their entry in the same popup; Back returns.
@@ -400,7 +413,7 @@ export function App() {
 			<header class="top">
 				<a
 					class="brand"
-					href={chapterHref(1)}
+					href={chapterHref(1, 1)}
 					aria-label="info·bible, go to Matthew 1"
 				>
 					<LogoMark />
@@ -412,13 +425,11 @@ export function App() {
 					<a
 						class="icon-btn"
 						href={
-							chapterNo > 1
-								? chapterHref(chapterNo - 1)
-								: undefined
+							before && chapterHref(before.book, before.chapter)
 						}
 						role="link"
-						aria-label="Previous chapter"
-						aria-disabled={chapterNo === 1 ? "true" : undefined}
+						aria-label={`Previous chapter${before && before.book !== bookNo ? `, ${chapterName(before.book, before.chapter)}` : ""}`}
+						aria-disabled={before ? undefined : "true"}
 					>
 						<Icon name="left" />
 					</a>
@@ -438,19 +449,15 @@ export function App() {
 							)
 						}
 					>
-						<Icon name="book" /> Matthew <b>{chapterNo}</b>
+						<Icon name="book" /> {bookName} <b>{chapterNo}</b>
 						<span class="sr-only">, choose a chapter</span>
 					</button>
 					<a
 						class="icon-btn"
-						href={
-							chapterNo < COUNT
-								? chapterHref(chapterNo + 1)
-								: undefined
-						}
+						href={after && chapterHref(after.book, after.chapter)}
 						role="link"
-						aria-label="Next chapter"
-						aria-disabled={chapterNo === COUNT ? "true" : undefined}
+						aria-label={`Next chapter${after && after.book !== bookNo ? `, ${chapterName(after.book, after.chapter)}` : ""}`}
+						aria-disabled={after ? undefined : "true"}
 					>
 						<Icon name="right" />
 					</a>
@@ -483,11 +490,11 @@ export function App() {
 					narrow={narrow}
 					here={{
 						year: yearOf(sceneAt(reading.current).year),
-						label: `Matthew ${chapterNo}`,
+						label: here,
 					}}
 					back={{
-						href: chapterHref(chapterNo, verseOf(reading.current)),
-						label: `Back to Matthew ${chapterNo}`,
+						href: verseHref(reading.current),
+						label: `Back to ${here}`,
 					}}
 					onOpenEntity={(id) =>
 						setPopup({
@@ -507,10 +514,14 @@ export function App() {
 					>
 						<p class="eyebrow">The Gospel According to</p>
 						<h1>
-							Matthew <span class="chap">{chapterNo}</span>
+							{bookName} <span class="chap">{chapterNo}</span>
 						</h1>
-						<Reader chapter={chapter} notes={book.notes} />
-						<ChapterFooter n={chapterNo} count={COUNT} />
+						<Reader
+							book={bookNo}
+							chapter={chapter}
+							notes={book.notes}
+						/>
+						<ChapterFooter book={bookNo} n={chapterNo} />
 						{popup &&
 							popup.anchor &&
 							!narrow &&
@@ -614,7 +625,7 @@ export function App() {
 				>
 					{menu.kind === "chapters" ? (
 						<ChapterMenu
-							count={COUNT}
+							book={bookNo}
 							current={chapterNo}
 							onPick={() => setMenu(null)}
 						/>
