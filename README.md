@@ -54,3 +54,10 @@ Upload `dist/` to any static host. The app uses hash links (`#/matthew/5/3`, `#/
 - **Fonts:** [Literata](https://github.com/googlefonts/literata) and [Inter](https://github.com/rsms/inter), both under the SIL Open Font License (see `src/fonts/`).
 
 Ancient borders and early dates are approximate and often debated. The map and timeline are there to give a sense of place and order, not exact claims.
+
+## Search engines and AI assistants
+
+`src/index.html` holds the title, description, structured data and a summary for visitors without JavaScript.
+`public/` holds `robots.txt`, `sitemap.xml` and `llms.txt`, which the build copies into `dist/`. Update them
+when what the app does changes. Crawlers read `robots.txt` only at the root of a domain, so on
+`santerijps.github.io/<project>/` it has no effect.

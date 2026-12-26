@@ -6,11 +6,55 @@
 			name="viewport"
 			content="width=device-width, initial-scale=1, viewport-fit=cover"
 		/>
-		<title>info·bible</title>
+		<title>
+			info·bible: read the four Gospels with maps and a timeline
+		</title>
 		<meta
 			name="description"
 			content="Read the four Gospels with a map of every scene, a timeline, and a short entry for every person, place and term."
 		/>
+		<link rel="canonical" href="https://santerijps.github.io/info-bible/" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="info·bible" />
+		<meta
+			property="og:title"
+			content="info·bible: read the four Gospels with maps and a timeline"
+		/>
+		<meta
+			property="og:description"
+			content="Read the four Gospels with a map of every scene, a timeline, and a short entry for every person, place and term."
+		/>
+		<meta
+			property="og:url"
+			content="https://santerijps.github.io/info-bible/"
+		/>
+		<meta name="twitter:card" content="summary" />
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "WebApplication",
+				"name": "info·bible",
+				"alternateName": "Info Bible",
+				"url": "https://santerijps.github.io/info-bible/",
+				"description": "Read the four Gospels with a map of every scene, a timeline, and a short entry for every person, place and term.",
+				"applicationCategory": "EducationalApplication",
+				"operatingSystem": "Any",
+				"browserRequirements": "Requires JavaScript",
+				"inLanguage": "en",
+				"isAccessibleForFree": true,
+				"offers": {
+					"@type": "Offer",
+					"price": "0",
+					"priceCurrency": "EUR"
+				},
+				"author": {
+					"@type": "Person",
+					"name": "santerijps",
+					"url": "https://github.com/santerijps"
+				},
+				"sameAs": "https://github.com/santerijps/info-bible"
+			}
+		</script>
 		<meta
 			name="theme-color"
 			content="#f6f2eb"
@@ -43,11 +87,40 @@
 	</head>
 	<body>
 		<div id="app"></div>
-		<noscript
-			><p style="padding: 24px">
-				info·bible needs JavaScript to show the text, map and timeline.
-			</p></noscript
-		>
 		<script type="module" src="./main.tsx"></script>
+		<!-- Also what search engines and AI assistants that don't run JavaScript read. -->
+		<noscript
+			><div style="padding: 24px; max-width: 40rem; margin: 0 auto">
+				<h1>info·bible</h1>
+				<p>
+					A calm, fast reader for the four Gospels: Matthew, Mark,
+					Luke and John. The text is the World English Bible.
+				</p>
+				<ul>
+					<li>
+						Where: a map of the place each passage happens, with the
+						borders and rulers of that time.
+					</li>
+					<li>
+						When: a timeline from Abraham to the destruction of the
+						Second Temple.
+					</li>
+					<li>
+						What: a short entry for every person, place, group,
+						term, coin and measure.
+					</li>
+					<li>
+						Free, with no account and no tracking. Written for all
+						Christians, from an Eastern Orthodox point of view.
+					</li>
+				</ul>
+				<p>
+					info·bible needs JavaScript to run.
+					<a href="https://github.com/santerijps/info-bible"
+						>Source code on GitHub</a
+					>.
+				</p>
+			</div></noscript
+		>
 	</body>
 </html>

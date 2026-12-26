@@ -20,9 +20,10 @@ if (!result.success) {
 	process.exit(1);
 }
 await cp(join(root, "src/fonts"), join(out, "fonts"), { recursive: true });
+await cp(join(root, "public"), out, { recursive: true });
 
 for (const o of result.outputs) {
 	const name = o.path.slice(out.length + 1).padEnd(28);
 	console.log(`  ${name} ${(o.size / 1024).toFixed(1).padStart(7)} KB`);
 }
-console.log("  fonts/ copied");
+console.log("  fonts/ and public/ copied");

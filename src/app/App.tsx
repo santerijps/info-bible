@@ -68,6 +68,9 @@ const chapterStart = (k: VerseKey) => key(bookOf(k), chapterOf(k), 0);
 /** The start of a scene's year or span. */
 const yearOf = (y: number | [number, number]) => (Array.isArray(y) ? y[0] : y);
 
+/** The title in index.html, which search engines show. */
+const HOME_TITLE = document.title;
+
 function useRoute(): Route {
 	const [route, setRoute] = useState(() => parseHash(location.hash));
 	useEffect(() => {
@@ -151,7 +154,7 @@ export function App() {
 			window.scrollTo({ top: 0 });
 			return;
 		}
-		document.title = `${here} · info·bible`;
+		document.title = location.hash ? `${here} · info·bible` : HOME_TITLE;
 		const v = route.kind === "chapter" ? route.verse : undefined;
 		if (v) {
 			const el = document.getElementById(`v${chapterNo}-${v}`);

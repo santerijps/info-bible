@@ -1,0 +1,16 @@
+# info·bible
+
+> Read the four Gospels with a map of every scene, a timeline, and a short entry for every person, place and term.
+
+A calm, fast reader for the four Gospels: Matthew, Mark, Luke and John. The text is the World English Bible.
+
+- Where: a map of the place each passage happens, with the borders and rulers of that time.
+- When: a timeline from Abraham to the destruction of the Second Temple.
+- What: a short entry for every person, place, group, term, coin and measure.
+- Free, with no account and no tracking. Written for all Christians, from an Eastern Orthodox point of view.
+
+## Links
+
+- [Open info·bible](https://santerijps.github.io/info-bible/)
+- [Source code and documentation](https://github.com/santerijps/info-bible)
+- Chapters open directly, for example [Mark 4](https://santerijps.github.io/info-bible/#/mark/4)
